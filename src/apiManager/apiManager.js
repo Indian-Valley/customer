@@ -37,6 +37,20 @@ class ApiManager {
         return APIMethods.get(ENDPOINTS.USER_ORDERS(customer_id));
     }
 
+    static getMenuItems = () => {
+        return APIMethods.get(ENDPOINTS.MENU_ITEMS());
+    }
+    static getMenuCategories = () => {
+        return APIMethods.get(ENDPOINTS.MENU_CATEGORIES());
+    }
+
+    static getStripeKeys = () => {
+        return APIMethods.get(ENDPOINTS.STRIPE_KEYS());
+    }
+    static loadCheckout = (items, delivery) => {
+        return APIMethods.post(ENDPOINTS.STRIPE_CHECKOUT(), {items: items, delivery: delivery});
+    }
+
     // static events = () => {
     //     return APIMethods.events();
     // }

@@ -39,16 +39,6 @@ export default function Layout() {
                                  backgroundColor: 'green'
                              }
                          }}
-                         listeners={({ navigation}) => ({
-                             tabPress: (e) => {
-                                 e.preventDefault();
-                                 if (orderType === "NOT SELECTED") {
-                                     router.navigate("/order");
-                                 } else {
-                                     router.navigate("/order/menu");
-                                 }
-                             }
-                         })}
             />
             <Tabs.Screen name="feed"
                          options={{

@@ -31,18 +31,19 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/logo-wide.png",
+          "image": "./assets/images/logo/logo-wide.png",
           "imageWidth": 512,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",
           "dark": {
-            "image": "./assets/images/logo-wide-dark.png",
+            "image": "./assets/images/logo/logo-wide-dark.png",
             "imageWidth": 512,
             "resizeMode": "contain",
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true

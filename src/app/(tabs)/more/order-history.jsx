@@ -29,7 +29,9 @@ export default function OrderHistoryScreen() {
             async function getPreviousOrders() {
                 const res = await ApiManager.getPreviousOrders(user.customer_id)
                 console.log('fetched previous orders:', res)
-                if (res) setPrevOrders(res)
+                if (res) {
+                    setPrevOrders(res)
+                }
                 setLoading(false)
             }
 

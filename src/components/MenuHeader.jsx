@@ -7,6 +7,7 @@ import BackButton from "./BackButton";
 import {Icon} from "@rneui/themed";
 import {useSelector} from "react-redux";
 import {selectIsASAP, selectOrderType, selectSelectedAddress, selectSelectedTime} from "../slices/orderDetailsSlice";
+import ChangeOrderDetailsButton from "./order/ChangeOrderDetailsButton";
 
 export default function MenuHeader() {
 
@@ -25,8 +26,8 @@ export default function MenuHeader() {
               className="relative border-gray-500">
 
             <View className='items-center flex-row justify-between'>
-                <View className='flex-row items-center'>
-                    <BackButton backPress={() => navigation.navigate('/order')}/>
+                <View className='flex-row items-center p-4'>
+                    {/*<BackButton backPress={() => navigation.navigate('/order')}/>*/}
                     <View className='flex-col'>
 
                         {orderType==='Delivery'? (<>
@@ -52,10 +53,8 @@ export default function MenuHeader() {
                     </View>
                 </View>
 
-                <TouchableOpacity style={{backgroundColor: colors.link}} className='flex-row items-center p-2 mr-2 rounded-3xl'>
-                    <Icon name='edit' size={20} color={colors.linkText}/>
-                    <Text style={{color:colors.linkText}} className='pl-2'>Edit Order Details</Text>
-                </TouchableOpacity>
+                <ChangeOrderDetailsButton/>
+
             </View>
         </View>
     )

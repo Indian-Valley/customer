@@ -11,6 +11,8 @@ import {useColorScheme} from "nativewind";
 import {ThemeProvider, useTheme} from "@react-navigation/native";
 import {BackHandler} from "react-native";
 
+import { StripeProvider } from '@stripe/stripe-react-native';
+
 
 export const unstable_settings = {
     // Ensure any route can link back to `/`
@@ -21,13 +23,24 @@ export const unstable_settings = {
     },
 };
 
-
 export default function _layout() {
+    const [publishableKey, setPublishableKey] = React.useState('');
+
+    const fetchPublishableKey = async () => {
+        const keys = await ApiManager.getStripeKeys(); // fetch key from your server here
+        setPublishableKey(keys.publishableKey);
+    };
+
+    useEffect(() => {
+        fetchPublishableKey();
+    }, []);
 
     return (
-        <AuthProvider>
-            <MainLayout />
-        </AuthProvider>
+        <StripeProvider publishableKey={publishableKey}>
+            <AuthProvider>
+                <MainLayout />
+            </AuthProvider>
+        </StripeProvider>
     )
 }
 

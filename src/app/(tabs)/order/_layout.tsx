@@ -10,6 +10,7 @@ export default function OrderLayout() {
             <Stack.Screen name="order-confirmation" options={{presentation: 'fullScreenModal', title: "order-confirmation"}}/>
             <Stack.Screen name="order-error" options={{presentation: 'fullScreenModal', title: "order-error"}}/>
             <Stack.Screen name="menu" options={{title: "menu"}}/>
+            <Stack.Screen name="checkout" options={{presentation: 'fullScreenModal', title: "checkout"}}/>
 
         </Stack>
     );

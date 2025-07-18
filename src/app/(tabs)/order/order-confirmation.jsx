@@ -21,7 +21,6 @@ export default function OrderConfirmationScreen() {
     return (
         <View style={{backgroundColor: colors.background}} className="w-full h-screen">
             <Header title='Order Placed' hasBack={true} showAccount={false} backPress={() => {
-                router.back()
                 router.replace("/home")}
             }/>
 

@@ -3,30 +3,23 @@ import {
     Text,
     ScrollView,
     Image,
-    TouchableOpacity,
-    Dimensions,
-    SafeAreaView,
-    Modal,
-    Pressable,
-    Alert
+    TouchableOpacity
 } from 'react-native';
 import React, {useRef} from 'react'
 import * as Icon from "react-native-feather"
 import Categories from "../../../components/Categories";
 import DishRow from "@/src/components/DishRow";
-import CartIcon from "@/src/components/CartIcon";
+import CartIcon from "@/src/components/order/CartIcon";
 import {useTheme} from "@react-navigation/native";
 import Animated, {useAnimatedRef, useAnimatedStyle, useScrollViewOffset, withTiming} from "react-native-reanimated";
 import {menu} from "../../../constants";
 import Input from "../../../components/Input";
 import MenuDivider from "../../../components/MenuDivider";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
-import Header from "../../../components/Header";
 import {Divider} from "@rneui/themed";
 import MenuHeader from "../../../components/MenuHeader";
 
 export default function MenuScreen() {
-    const { width, height } = Dimensions.get('window');
 
     const insets = useSafeAreaInsets()
 
@@ -36,6 +29,10 @@ export default function MenuScreen() {
     const [search, setSearch] = React.useState('');
     const [activeCategory, setActiveCategory] = React.useState(null);
 
+    const searchEntered = (search) => {
+        scrollRef.current.scrollTo({x: 0, y: 500, animated: true})
+        setSearch(search);
+    }
     const searchFilter = (item) => {
         if (search) {
             return item.name.toLowerCase().includes(search.toLowerCase())
@@ -83,10 +80,11 @@ export default function MenuScreen() {
             </View>
 
             <View className='w-full z-40'>
-                <MenuHeader/>
+                <MenuHeader />
             </View>
             <ScrollView ref={scrollRef}
                         showsVerticalScrollIndicator={false}
+                        stickyHeaderHiddenOnScroll={true}
                         bounces={false}
                         stickyHeaderIndices={[ 2]}>
 
@@ -109,7 +107,7 @@ export default function MenuScreen() {
                         <Input
                             icon={ <Icon.Search size={26} strokeWidth={2} color={colors.text}/> }
                             placeholder='Search menu...'
-                            onChangeText={val => setSearch(val)}
+                            onChangeText={val => searchEntered(val)}
                             keyboardType="email-address"
                             autoComplete='email'
                             autoCapitalize="none"

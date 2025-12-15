@@ -1,34 +1,52 @@
-import {View, SafeAreaView, Text, Image, TouchableOpacity} from 'react-native';
+import { info } from '@/src/constants'
+import { useTheme } from '@/src/contexts/ThemeContext'
+
+import { Icon } from '@rneui/themed'
+import { router } from 'expo-router'
 import React from 'react'
-import { useRouter } from "expo-router";
-import * as Icon from "react-native-feather";
-import {useTheme} from "@react-navigation/native";
+import { Image, Linking, Text, TouchableOpacity, View } from 'react-native'
 
 
 export default function OrderErrorScreen() {
-    const navigation = useRouter();
+    // const navigation = useRouter()
 
-    const {colors} = useTheme()
+    const { colors, backgroundStyle } = useTheme()
     return (
 
-        <SafeAreaView className='w-full h-full'>
-            <View className="relative py-4 shadow-sm">
-                <TouchableOpacity onPress={()=>{ navigation.navigate('/home') }}
-                                  style={{backgroundColor: colors.link}}
-                                  className="z-10 absolute top-3 left-3 rounded-full p-1">
-                    <Icon.X strokeWidth={3} stroke={'white'}></Icon.X>
-                </TouchableOpacity>
-                <View>
-                    <Text className="text-center font-bold text-lg">Sorry, an error occurred</Text>
+        <View style={backgroundStyle} className="flex-1">
+
+            <View className="flex-1 justify-center items-center m-4">
+                <View className="rounded-full overflow-hidden m-4">
+                    <Image source={require('@/assets/images/crying.gif')} className="w-60 h-60"/>
+                </View>
+                <Text className="text-red-500 text-center font-bold text-2xl">
+                    There was a problem submitting the order.
+                </Text>
+                <Text className="text-gray-600 text-center font-bold text-sm">
+                    Sorry, but please try again or call us
+                </Text>
+
+
+                <View className="w-full my-4 flex-row justify-center items-center">
+                    <TouchableOpacity className="my-4 mx-2 p-4 rounded-3xl flex-row items-center"
+                                      onPress={() => {
+                                          router.dismiss()
+                                          router.navigate('/home')
+                                      }}
+                                      style={{ backgroundColor: colors.link }}>
+                        <Icon name="chevron-left" type="material" size={24} color={colors.linkText}/>
+                        <Text style={{ color: colors.linkText }} className="ml-2 font-bold text-xl">Home</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity className="my-4 mx-2 p-4 rounded-3xl flex-row items-center"
+                                      onPress={() => Linking.openURL(`tel:${info.phone}`)}
+                                      style={{ backgroundColor: colors.link }}>
+                        <Icon name="phone" type="material" size={24} color={colors.linkText}/>
+                        <Text style={{ color: colors.linkText }} className="ml-2 font-bold text-xl">Call Us</Text>
+                    </TouchableOpacity>
                 </View>
             </View>
-
-            <View className="flex-1 justify-center items-center">
-                <Image source={require('@/assets/images/crying.gif')} className="w-80 h-80"/>
-                <Text className="text-red-700 text-center font-bold text-lg">There was a problem submitting the order.</Text>
-                <Text className="text-gray-600 text-center font-bold text-lg">Sorry, but please try again or call us</Text>
-            </View>
-        </SafeAreaView>
+        </View>
 
     )
 }

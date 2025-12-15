@@ -3,6 +3,7 @@ import {createContext, useContext, useState} from "react";
 const AuthContext = createContext();
 
 export const AuthProvider = ({children}) => {
+
     const [userDataLoading, setUserDataLoading] = useState(false);
     const [user, setUser] = useState(null);
 
@@ -14,8 +15,14 @@ export const AuthProvider = ({children}) => {
         setUser({...userData});
     }
 
+    const updateUserData = userData => {
+        setUser({...user, ...userData});
+
+        console.log(user);
+    }
+
     return (
-        <AuthContext.Provider value={{user, setAuth, setUserData, userDataLoading, setUserDataLoading}}>
+        <AuthContext.Provider value={{user, setAuth, setUserData, updateUserData, userDataLoading, setUserDataLoading}}>
             {children}
         </AuthContext.Provider>
     )

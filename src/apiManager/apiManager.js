@@ -2,6 +2,11 @@ import ENDPOINTS from "./EndPoints.js";
 import APIMethods from "./apiMethods.js";
 
 class ApiManager {
+
+    static getAppData = () => {
+        return APIMethods.get(ENDPOINTS.APP_DATA());
+    }
+
     static getCustomerDetails = (id) => {
         return APIMethods.get(ENDPOINTS.CUSTOMERS(id));
     }
@@ -13,8 +18,8 @@ class ApiManager {
         return APIMethods.get(ENDPOINTS.SPECIFIC_ORDER(id));
     }
 
-    static newOrder = (customer_name, customer_id, items, total_price, is_delivery, target_time, payment_method) => {
-        return APIMethods.post(ENDPOINTS.ORDERS(), {customer_name, customer_id, items, total_price, is_delivery, target_time, payment_method});
+    static newOrder = (customer_name, customer_id, items, total_price, is_delivery, is_asap, target_time, payment_method, delivery_address) => {
+        return APIMethods.post(ENDPOINTS.ORDERS(), {customer_name, customer_id, items, total_price, is_delivery, is_asap, target_time, payment_method, delivery_address});
     }
 
     static updateOrderStatus = (id, data) => {
@@ -29,12 +34,16 @@ class ApiManager {
         return APIMethods.get(ENDPOINTS.CUSTOMER_ADDRESS(customer_id));
     }
 
-    static addCustomerAddress = (customer_id, line1, line2, town, postcode) => {
-        return APIMethods.post(ENDPOINTS.ADDRESS(), {customer_id, line1, line2, town, postcode});
+    static addCustomerAddress = (customer_id, address) => {
+        return APIMethods.post(ENDPOINTS.ADDRESS(), {customer_id, ...address});
     }
 
     static getPreviousOrders = (customer_id) => {
-        return APIMethods.get(ENDPOINTS.USER_ORDERS(customer_id));
+        return APIMethods.get(ENDPOINTS.USER_PREV_ORDERS(customer_id));
+    }
+
+    static getCurrentOrders = (customer_id) => {
+        return APIMethods.get(ENDPOINTS.USER_CURRENT_ORDERS(customer_id));
     }
 
     static getMenuItems = () => {
@@ -47,10 +56,21 @@ class ApiManager {
     static getStripeKeys = () => {
         return APIMethods.get(ENDPOINTS.STRIPE_KEYS());
     }
-    static loadCheckout = (items, delivery) => {
-        return APIMethods.post(ENDPOINTS.STRIPE_CHECKOUT(), {items: items, delivery: delivery});
+    static loadCheckout = (stripe_id, items, delivery) => {
+        return APIMethods.post(ENDPOINTS.STRIPE_CHECKOUT(), {stripe_id, items, delivery});
     }
 
+    static newUserSignup = (user_id, email, firstName, lastName) => {
+        return APIMethods.post(ENDPOINTS.CUSTOMER_SIGNUP(), {user_id, email, firstName, lastName});
+    }
+
+    static deleteAccount = (user_id) => {
+        return APIMethods.delete(ENDPOINTS.DELETE_CUSTOMER(), {user_id});
+    }
+
+    static getPointsTransactions = (customer_id) => {
+        return APIMethods.get(ENDPOINTS.POINTS(customer_id));
+    }
     // static events = () => {
     //     return APIMethods.events();
     // }

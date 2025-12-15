@@ -2,23 +2,23 @@
   "expo": {
     "name": "Indian Valley",
     "slug": "indian-valley",
-    "version": "1.0.0",
+    "version": "1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "com.muminali13.indianvalley",
+    "scheme": "com.nexacommerceapps.indianvalley",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.muminali13.indianvalley",
-      "buildNumber": "1.0.0"
+      "bundleIdentifier": "com.nexacommerceapps.indianvalley",
+      "buildNumber": "1.0"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.muminali13.indianvalley",
+      "package": "com.nexacommerceapps.indianvalley",
       "versionCode": 1
     },
     "web": {
@@ -31,16 +31,15 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/logo/logo-wide.png",
-          "imageWidth": 512,
+          "image": "./assets/images/logos/logo-wide.png",
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",
           "dark": {
-            "image": "./assets/images/logo/logo-wide-dark.png",
-            "imageWidth": 512,
+            "image": "./assets/images/logos/logo-wide-dark.png",
             "resizeMode": "contain",
             "backgroundColor": "#000000"
-          }
+          },
+          "imageWidth": 256
         }
       ],
       "expo-font"
@@ -57,7 +56,7 @@
       }
     },
     "splash": {
-      "image": "./assets/images/main-logo-IV.png"
+      "image": "./assets/images/logos/logo-wide.png"
     }
   }
 }

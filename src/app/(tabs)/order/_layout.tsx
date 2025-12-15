@@ -1,5 +1,8 @@
 import { Stack } from 'expo-router';
-import React from "react";
+
+export const unstable_settings = {
+    anchor: 'index', // Anchor modals to the index route
+};
 
 export default function OrderLayout() {
 
@@ -9,7 +12,6 @@ export default function OrderLayout() {
             <Stack.Screen name="preparing-order" options={{presentation: 'fullScreenModal', title: "preparing-order"}}/>
             <Stack.Screen name="order-confirmation" options={{presentation: 'fullScreenModal', title: "order-confirmation"}}/>
             <Stack.Screen name="order-error" options={{presentation: 'fullScreenModal', title: "order-error"}}/>
-            <Stack.Screen name="menu" options={{title: "menu"}}/>
             <Stack.Screen name="checkout" options={{presentation: 'fullScreenModal', title: "checkout"}}/>
 
         </Stack>

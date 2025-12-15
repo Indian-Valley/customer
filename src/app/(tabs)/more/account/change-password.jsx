@@ -1,27 +1,26 @@
-import React, {useRef, useState} from 'react'
-import {ActivityIndicator, SafeAreaView, ScrollView, Text, TouchableOpacity, View} from "react-native";
-import {useTheme} from "@react-navigation/native";
-import {useRouter} from "expo-router";
-import {useAuth} from "../../../../contexts/AuthContexts";
-import {Icon, ListItem} from "@rneui/themed";
-import Header from "../../../../components/Header";
-import ListItemInput from "../../../../components/ListItemInput";
+import { useTheme } from '@/src/contexts/ThemeContext'
+import { ListItem } from '@rneui/themed'
+import { useRouter } from 'expo-router'
+import React, { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, ScrollView, View } from 'react-native'
+import Header from '../../../../components/Header'
+import { useAuth } from '../../../../contexts/AuthContexts'
 
 export default function ChangePasswordScreen() {
 
-    const navigation = useRouter();
-    const {user, userDataLoading} = useAuth()
+    const navigation = useRouter()
+    const { user, userDataLoading } = useAuth()
 
-    const {colors, textStyle} = useTheme()
+    const { colors, textStyle, backgroundStyle } = useTheme()
 
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false)
 
-    const passwordRef = useRef('');
+    const passwordRef = useRef('')
 
-    const newPasswordRef = useRef('');
-    const newPasswordCheckRef = useRef('');
+    const newPasswordRef = useRef('')
+    const newPasswordCheckRef = useRef('')
 
-    React.useEffect(() => {
+    useEffect(() => {
 
     }, [userDataLoading])
 
@@ -30,43 +29,56 @@ export default function ChangePasswordScreen() {
     }
 
     return (
-        <View>
-            <Header title='Change Password' hasBack={true} useSafeArea={false} padding={4}/>
+        <View style={backgroundStyle} className="flex-1">
+            <Header title="Change Password" hasBack={true} useSafeArea={false} padding={4}/>
 
-            <ScrollView>
+            <ScrollView showsVerticalScrollIndicator={false}>
 
-                { userDataLoading ? (
+                {userDataLoading? (
                     <View className={'flex-row justify-center bottom-2 rounded-3xl mx-auto py-4'}>
-                        <ActivityIndicator className='m-4'
-                                           size='large'/>
+                        <ActivityIndicator className="m-4"
+                                           size="large"/>
                     </View>
                 ) : (<>
 
-                <View className='mt-4 border-y-2 border-gray-500'>
-                    <ListItemInput iconName='lock' label='Current Password' secure={true}/>
-                </View>
+                    <View className="my-4 border-y-2 border-gray-400">
+                        <ListItem onPress={() => {}}
+                                  bottomDivider
+                                  containerStyle={{ backgroundColor: colors.card }}>
+                            <ListItem.Content>
+                                <ListItem.Title style={textStyle}>New</ListItem.Title>
+                            </ListItem.Content>
 
-                <ListItem onPress={() => {}}
-                          bottomDivider
-                          containerStyle={{backgroundColor: colors.background}}>
-                    <ListItem.Content>
-                        <ListItem.Title style={textStyle}>New</ListItem.Title>
-                    </ListItem.Content>
+                            <ListItem.Input placeholder="Enter New Password..."
+                                            secureTextEntry={true}
+                                            style={textStyle}/>
 
-                    <ListItem.Input placeholder='Enter New Password...'
-                                    secureTextEntry={true}
-                                    style={textStyle}/>
+                        </ListItem>
+                    </View>
 
-                </ListItem>
-                <ListItem onPress={() => {}}
-                          bottomDivider
-                          containerStyle={{backgroundColor: colors.background}}>
-                    <ListItem.Content>
-                        <ListItem.Title  style={textStyle}>Confirm New Password</ListItem.Title>
-                    </ListItem.Content>
-                    <ListItem.Input placeholder='Re-enter New Password...'
-                                    style={textStyle}/>
-                </ListItem>
+                    <View className="my-4 border-y-2 border-gray-400">
+                        <ListItem onPress={() => {}}
+                                  bottomDivider
+                                  containerStyle={{ backgroundColor: colors.background }}>
+                            <ListItem.Content>
+                                <ListItem.Title style={textStyle}>New</ListItem.Title>
+                            </ListItem.Content>
+
+                            <ListItem.Input placeholder="Enter New Password..."
+                                            secureTextEntry={true}
+                                            style={textStyle}/>
+
+                        </ListItem>
+                        <ListItem onPress={() => {}}
+                                  bottomDivider
+                                  containerStyle={{ backgroundColor: colors.background }}>
+                            <ListItem.Content>
+                                <ListItem.Title style={textStyle}>Confirm New Password</ListItem.Title>
+                            </ListItem.Content>
+                            <ListItem.Input placeholder="Re-enter New Password..."
+                                            style={textStyle}/>
+                        </ListItem>
+                    </View>
 
                 </>)}
 

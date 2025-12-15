@@ -1,165 +1,164 @@
-import React, {useRef, useState} from 'react'
-import {ActivityIndicator, SafeAreaView, ScrollView, Text, TouchableOpacity, View} from "react-native";
-import {useTheme} from "@react-navigation/native";
-import LoadingButton from "../../../../components/LoadingButton";
-import {useRouter} from "expo-router";
-import {useAuth} from "../../../../contexts/AuthContexts";
-import {ListItem} from "@rneui/themed";
-import Header from "../../../../components/Header";
-import apiManager from "../../../../apiManager/apiManager";
+import ApiManager from '@/src/apiManager/apiManager'
+import AddressAccordion from '@/src/components/address/AddressAccordion'
+import AddressForm from '@/src/components/address/AddressForm'
+import Header from '@/src/components/Header'
+import { useAuth } from '@/src/contexts/AuthContexts'
+import { useTheme } from '@/src/contexts/ThemeContext'
+import { Divider, Icon } from '@rneui/themed'
+import { useRouter } from 'expo-router'
+import { useEffect, useState } from 'react'
+import { ActivityIndicator, Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export default function DeliveryAddressScreen() {
 
-    const navigation = useRouter();
-    const {user, userDataLoading} = useAuth()
+    const insets = useSafeAreaInsets()
 
-    const {colors, textStyle} = useTheme()
+    const { user, userDataLoading } = useAuth()
 
-    const [loading, setLoading] = useState(false);
-    const [defaultAddress, setDefaultAddress] = useState(false);
+    const { colors, textStyle, backgroundStyle } = useTheme()
 
-    const [savedAddresses, setSavedAddresses] = useState([]);
+    const [loading, setLoading] = useState(false)
+    const [defaultAddress, setDefaultAddress] = useState(false)
 
-    const line1Ref = useRef('');
-    const line2Ref = useRef('');
-    const townRef = useRef('');
-    const postcodeRef = useRef('');
-    const notesRef = useRef('');
+    const [savedAddresses, setSavedAddresses] = useState([])
+    const [showAddAddressModal, setShowAddAddressModal] = useState(false)
 
-    // React.useEffect(() => {
-    //     console.log(user);
-    //     load saved addresses
-    //     firstNameRef.value = user.first_names;
-    //     lastNameRef.value = user.last_name
-    //     emailRef.value = user.email
-    //     phoneRef.value = user.tel
-    // }, [user])
+    const onCloseModal = () => {
+        Alert.alert('Discard Changes', 'Are you sure you want to close without saving any changes?', [
+            {
+                text: 'Cancel',
+                style: 'cancel'
+            }, {
+                text: 'Discard Changes',
+                style: 'destructive',
+                onPress: () => setShowAddAddressModal(false)
+            }
+        ])
+    }
+
+    const loadAddresses = async () => {
+        setLoading(true)
+
+        const res = await ApiManager.getCustomerAddress(user.customer_id)
+        setSavedAddresses(res.data)
+
+        console.log(savedAddresses)
+
+        setLoading(false)
+    }
+
+    useEffect(() => {
+        loadAddresses()
+    }, [])
 
     const onSubmit = () => {
 
     }
 
-    const saveAddress = () => {
-        setLoading(true);
-        const res = apiManager.addCustomerAddress(user.customer_id, line1Ref.current, line2Ref.current, line1Ref.current, line2Ref.current);
-        if (res) {
+    const saveToDatabase = async (address) => {
+        console.log('saving address to database')
 
+        const res = await ApiManager.addCustomerAddress(user.customer_id, address)
+        if (res.success) {
+            loadAddresses()
+        } else {
+            console.log('error: ', res.error)
         }
-
+        setLoading(false)
     }
+
+    const addAddress = (address) => {
+
+        setLoading(true)
+        setShowAddAddressModal(false)
+
+        console.log(address)
+
+        saveToDatabase(address)
+    }
+
+    const updateAddress = (address) => {
+        console.log('updating address')
+        setLoading(true)
+        // saveToDatabase(address)
+    }
+
     return (
-        <View>
-            <Header hasBack={true} useSafeArea={false} title="Delivery Address" />
+        <View style={backgroundStyle} className="flex-1">
+            <Header hasBack={true} useSafeArea={true} title="Delivery Address"/>
 
             <ScrollView>
 
-                { userDataLoading ? (
-                    <View className={'flex-row justify-center bottom-2 rounded-3xl mx-auto py-4'}>
-                        <ActivityIndicator className='m-4'
-                                           size='large'/>
+                {userDataLoading || loading? (
+                    <View className="flex-1 items-center">
+                        <ActivityIndicator className="p-4 m-4"
+                                           size="large"/>
                     </View>
                 ) : (<>
-                    {savedAddresses.length > 0 ? (
-                        <View className='m-4'>
-                            <Text style={textStyle} className=''>Saved Addresses</Text>
+                    {savedAddresses.length > 0? (<>
+                        <View className="flex-row justify-between items-center p-4">
+                            <Text style={textStyle} className="text-2xl font-bold text-center">Your Addresses</Text>
+                            <TouchableOpacity style={{ backgroundColor: colors.link }}
+                                              className="p-1 rounded-full"
+                                              onPress={() => setShowAddAddressModal(true)}>
+                                <Icon name="add" color={colors.linkText} size={28}/>
+                            </TouchableOpacity>
                         </View>
-                    ) : (
-                        <View className='m-4'>
-                            <Text style={textStyle} className='text-lg font-extrabold text-center'>No Saved Addresses Found!</Text>
+                        <Divider/>
+
+                        <View className="p-4">
+                            {
+                                savedAddresses.map((address, index) =>
+                                    <AddressAccordion key={index}
+                                                      address={address}
+                                                      defaultAddress={defaultAddress}
+                                                      setDefaultAddress={setDefaultAddress}/>
+                                )
+                            }
+
+                        </View>
+                    </>) : (
+                        <View className="m-4">
+                            <Text style={textStyle} className="text-lg font-extrabold text-center">No Saved Addresses
+                                Found!</Text>
                         </View>
                     )}
 
-                    <Text style={textStyle} className=''>Add an address:</Text>
 
-                    <View className='border-y border-gray-500 mt-4'>
-
-                        <ListItem onPress={() => {}}
-                                  bottomDivider
-                                  Component={TouchableOpacity}
-                                  containerStyle={{backgroundColor: colors.card}}>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Address Line 1</ListItem.Title>
-                            </ListItem.Content>
-                            <ListItem.Input placeholder='*Address Line 1'
-                                            value={line1Ref.current}
-                                            style={textStyle}/>
-                        </ListItem>
-                        <ListItem onPress={() => {}}
-                                  bottomDivider
-                                  Component={TouchableOpacity}
-                                  containerStyle={{backgroundColor: colors.card}}>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Address Line 2</ListItem.Title>
-                            </ListItem.Content>
-
-                            <ListItem.Input placeholder='Address Line 2'
-                                            value={line2Ref.current}
-                                            style={textStyle}/>
-
-                        </ListItem>
-
-                        <ListItem onPress={() => {}}
-                                  bottomDivider
-                                  Component={TouchableOpacity}
-                                  containerStyle={{backgroundColor: colors.card, padding: 12}}>
-                            <ListItem.Content>
-                                <ListItem.Title  style={textStyle}>Town</ListItem.Title>
-                            </ListItem.Content>
-                            <ListItem.Input placeholder='*Town'
-                                            value={townRef.current}
-                                            style={textStyle}/>
-                        </ListItem>
-                        <ListItem onPress={() => {}}
-                                  Component={TouchableOpacity}
-                                  containerStyle={{backgroundColor: colors.card}}>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Postcode</ListItem.Title>
-                            </ListItem.Content>
-                            <ListItem.Input placeholder='*Postcode'
-                                            value={postcodeRef.current}
-                                            style={textStyle}/>
-                        </ListItem>
-                    </View>
-                    <View className='border-y border-gray-500 mt-4'>
-                        <ListItem onPress={() => {}}
-                                  Component={TouchableOpacity}
-                                  containerStyle={{backgroundColor: colors.card}}>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Delivery Directions</ListItem.Title>
-                            </ListItem.Content>
-                            <ListItem.Input placeholder='Doorbell broken, path obscured by bushes, etc.'
-                                            value={notesRef.current}
-                                            multiline={true}
-                                            style={textStyle}/>
-                        </ListItem>
-                    </View>
-                    <View className='border-y border-gray-500 mt-4'>
-                        <ListItem onPress={() => setDefaultAddress(!defaultAddress)}
-                                  Component={TouchableOpacity}
-                                  containerStyle={{backgroundColor: colors.card}}>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Set as default?</ListItem.Title>
-                            </ListItem.Content>
-                            <ListItem.CheckBox value={defaultAddress.value}
-                                               checked={defaultAddress}
-                                               onPress={() => setDefaultAddress(!defaultAddress)}
-                                               iconType="material-community"
-                                               checkedIcon="checkbox-marked"
-                                               uncheckedIcon="checkbox-blank-outline"
-                                               checkedColor={colors.link}
-                                               containerStyle={{backgroundColor:colors.card}}/>
-                        </ListItem>
-                    </View>
-
-                    <LoadingButton buttonStyle="m-4"
-                                   text="Save Address"
-                                   onPress={saveAddress}
-                                   loading={false}
-                                   active={true}/>
-                    </>)}
+                </>)}
 
             </ScrollView>
 
+            <Modal visible={showAddAddressModal}
+                   animationType="slide"
+                   transparent={true}>
+                <View style={{ opacity: 0.5 }} className="w-full h-full bg-black absolute top-0 left-0"/>
+
+                <View className="w-full h-full flex-col justify-end">
+
+                    <View style={{ paddingBottom: insets.bottom, backgroundColor: colors.background }}
+                          className="border rounded-t-3xl border-gray-500">
+
+                        <View className="flex-row justify-between items-center p-4 rounded-t-3xl"
+                              style={{ backgroundColor: colors.card }}>
+                            <Text style={textStyle} className="text-2xl font-bold text-center">Add an address</Text>
+                            <TouchableOpacity style={{ backgroundColor: colors.link }}
+                                              className="p-1 rounded-full"
+                                              onPress={onCloseModal}>
+                                <Icon name="close" color={colors.linkText} size={28}/>
+                            </TouchableOpacity>
+                        </View>
+
+                        <Divider/>
+
+                        <ScrollView className="h-1/2">
+                            <AddressForm saveAddress={addAddress}/>
+                        </ScrollView>
+
+                    </View>
+                </View>
+            </Modal>
         </View>
     )
 }

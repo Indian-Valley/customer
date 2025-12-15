@@ -1,28 +1,28 @@
-import React from 'react'
-import Animated, {interpolate, useAnimatedStyle, useSharedValue, withSpring} from "react-native-reanimated";
-import {Pressable, View} from "react-native";
+import { useEffect } from 'react'
+import { Pressable } from 'react-native'
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
-export default function Indicator({isFocused = false, onPress}) {
+export default function Indicator({ isFocused = false, onPress }) {
 
     const scale = useSharedValue(0)
 
-    React.useEffect(() => {
+    useEffect(() => {
         scale.value = withSpring(
             isFocused? 1 : 0,
-            {duration: 500}
+            { duration: 500 }
         )
-    }, [scale, isFocused]);
+    }, [scale, isFocused])
 
     const animatedStyle = useAnimatedStyle(() => {
         const scaleValue = interpolate(scale.value, [0, 1], [1, 1.5])
-        const opacity = interpolate(scale.value, [0, 1], [0.5,1])
+        const opacity = interpolate(scale.value, [0, 1], [0.5, 1])
 
         return { transform: [{ scale: scaleValue }], opacity }
     })
 
     return (
         <Pressable onPress={onPress}>
-            <Animated.View style={animatedStyle} className='bg-gray-200 w-2 h-2 rounded-full m-1' />
+            <Animated.View style={animatedStyle} className="bg-gray-200 w-2 h-2 rounded-full m-1"/>
         </Pressable>
 
     )

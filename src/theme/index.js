@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { DefaultTheme, DarkTheme } from '@react-navigation/native'
 
-let themeColors = {
+const themeColors = {
     background: '#DCE0D9',
     backgroundDark: '#040a02',
 
@@ -31,10 +31,11 @@ export const lightTheme = {
         card: '#f9f9f9',
         border: '#9F9F9F',
         primary: themeColors.primary,
-        primaryTransparent: (opacity) => `rgba(43, 77, 23, ${opacity})`,
         background: themeColors.background,
         link: themeColors.action,
+        linkDeselected: '#c6c6c6',
         linkText: '#ffffff',
+        linkDeselectedText: '#223322',
         danger: '#CD5C5C',
         help: '#c59647'
     },
@@ -46,6 +47,9 @@ export const lightTheme = {
     }),
     textStyle: StyleSheet.create({
         color: themeColors.text
+    }),
+    backgroundStyle: StyleSheet.create({
+        backgroundColor: themeColors.background
     })
 }
 
@@ -59,20 +63,24 @@ export const darkTheme = {
         card: '#1b221b',
         border: '#15290c',
         primary: themeColors.primaryDark,
-        primaryTransparent: (opacity) => `rgba(185, 185, 185, ${opacity})`,
         background: themeColors.backgroundDark,
         link: themeColors.action,
         linkText: '#ffffff',
-        danger: '#DC143C',
+        linkDeselected: '#c6c6c6',
+        linkDeselectedText: '#223322',
+        danger: '#CD5C5C',
         help: '#c59647'
     },
     shadowStyle: StyleSheet.create({
         shadowColor: '#505f50',
         shadowOpacity: 0.4,
-        shadowRadius: 15,
+        shadowRadius: 10,
         elevation: 4,
     }),
     textStyle: StyleSheet.create({
         color: themeColors.textDark
+    }),
+    backgroundStyle: StyleSheet.create({
+        backgroundColor: themeColors.backgroundDark
     })
 }

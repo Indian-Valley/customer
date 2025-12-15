@@ -1,113 +1,194 @@
-import { useRouter } from "expo-router";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import LoadingButton from "../../../components/LoadingButton";
-import React from "react";
-import { useTheme } from "@react-navigation/native";
-import Header from "../../../components/Header";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useDispatch } from "react-redux";
-import { setOrderType } from "../../../slices/orderDetailsSlice";
+import DishRow from '@/src/components/DishRow'
+import CartIcon from '@/src/components/order/CartIcon'
+import { useTheme } from '@/src/contexts/ThemeContext'
+import { get } from '@/src/storage'
+import { Divider } from '@rneui/themed'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, Image, SectionList, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import MenuDivider from '../../../components/MenuDivider'
+import MenuHeader from '../../../components/MenuHeader'
 
-export default function OrderScreen() {
+export default function OrdersScreen() {
 
     const insets = useSafeAreaInsets()
-    const {colors, shadowStyle, textStyle} = useTheme()
 
-    const [stateSelected, setStateSelected] = React.useState(0);
-    const orderTypes = ['NOT SELECTED', 'Booking', 'Collection', 'Delivery']
+    const { colors, textStyle, shadowStyle, backgroundStyle } = useTheme()
 
-    const navigation = useRouter();
+    const [loading, setLoading] = useState(true)
+    const [search, setSearch] = useState('')
+    const [menu, setMenu] = useState([])
+    const [filteredMenu, setFilteredMenu] = useState([])
 
-    const dispatch = useDispatch();
+    const [categorySelected, setCategorySelected] = useState(0)
 
-    const handleSelectedOrderType = () => {
-        console.log("handleSelectedOrderType", orderTypes[stateSelected])
-        dispatch(setOrderType(orderTypes[stateSelected]));
+    const [scrolling, setScrolling] = useState(false)
+
+    const scrollRef = useRef(null)
+
+    const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+        // console.log(viewableItems.find(item => item.section))
+        const visibleSection = viewableItems.find(item => item.section)?.section?.id
+        if (visibleSection && visibleSection > 0) setCategorySelected(visibleSection - 1)
+    }, [])
+
+    const viewConfigRef = { viewAreaCoveragePercentThreshold: 40 }
+
+    useEffect(() => {
+
+        setLoading(true)
+
+        const loadMenu = async () => {
+            const menu = await get('Menu')
+            let m = []
+
+            for (const category in menu) {
+                m.push({
+                    id: menu[category].id,
+                    title: menu[category].name,
+                    data: menu[category].dishes,
+                    description: category.description
+                })
+            }
+
+            m.sort((a, b) => Number(a.id) > Number(b.id)? 1 : -1)
+
+            setMenu(m)
+            setFilteredMenu(m)
+            setLoading(false)
+        }
+
+        loadMenu()
+    }, [])
+
+    const searchEntered = (search) => {
+        setSearch(search)
+        applyFilters()
+        scrollToCategory(0)
+    }
+
+    const searchFilter = (item) => {
+        if (search) {
+            return item.name.toLowerCase().includes(search.toLowerCase())
+        }
+        return true
+    }
+
+    const applyFilters = () => {
+
+        let filteredMenu = []
+
+        menu.forEach((category) => {
+            let dishes = category.data.filter(searchFilter)
+            if (dishes.length > 0) {
+                const filteredCategory = {
+                    id: category.id,
+                    title: category.title,
+                    data: dishes,
+                    description: category.description
+                }
+                filteredMenu.push(filteredCategory)
+            }
+        })
+
+        setFilteredMenu(filteredMenu)
+    }
+
+    const scrollToCategory = (category) => {
+        scrollRef.current.scrollToLocation({ animated: true, sectionIndex: category, itemIndex: 0 })
+        setCategorySelected(category)
+    }
+
+    const scrollToCategoryBackup = () => {
+        setScrolling(true)
+
+        // setTimeout(() => scrollRef.current.scrollToLocation({ animated: true, sectionIndex: categorySelected/2,
+        // itemIndex: 0 }), 1000) scrollRef.current.scrollToLocation({ animated: true, sectionIndex: categorySelected,
+        // itemIndex: 0 })
     }
 
     return (
-        <View className='w-full h-full'>
-            <Header title='Order' showAccount={true}/>
+        <View style={backgroundStyle} className="flex-1">
 
-            <ScrollView className='py-2'>
-                <TouchableOpacity onPress={() => setStateSelected(1)}
-                           style={[
-                               shadowStyle,
-                               {
-                                   backgroundColor: colors.card,
-                                   borderColor: stateSelected === 1?  colors.link : colors.text,
-                                   shadowColor: stateSelected === 1? colors.link: colors.text,
-                               }
-                           ]}
-                           className='my-2 h-40 flex-row border-y-4'>
-                    <View className='p-4 pr-0 w-1/2'>
-                        <Text style={textStyle} className='font-extrabold text-2xl'>Our Place?</Text>
-                        <Text style={textStyle} className='p-2'>Book a table to dine in</Text>
-                    </View>
-                    <View className='w-1/2 p-2'>
-                        <Image source={require('@/assets/images/dinner.png')}
-                               resizeMode='contain'
-                               style={{width: undefined, height: undefined, flex: 1}} />
-                    </View>
-                </TouchableOpacity>
+            <View className="w-full z-40">
+                <MenuHeader menu={filteredMenu} categorySelected={categorySelected}
+                            setCategorySelected={scrollToCategory} searchEntered={searchEntered}/>
+            </View>
 
-                <TouchableOpacity onPress={() => setStateSelected(2)}
-                           style={[
-                               shadowStyle,
-                               {
-                                   backgroundColor: colors.card,
-                                   borderColor: stateSelected === 2?  colors.link : colors.text,
-                                   shadowColor: stateSelected === 2? colors.link: colors.text,
-                               }
-                           ]}
-                           className='my-2 h-40 flex-row border-y-4'>
-                    <View className='w-1/2 p-4'>
-                        <Image source={require('@/assets/images/takeaway.png')}
-                               resizeMode='contain'
-                               style={{width: undefined, height: undefined, flex: 1}} />
-                    </View>
-                    <View className='w-1/2 p-4 pl-0'>
-                        <Text style={textStyle} className='font-extrabold text-2xl text-right'>...For Takeaway?</Text>
-                        <Text style={textStyle} className='text-right p-1'>Order for collection </Text>
-
-                    </View>
-
-                </TouchableOpacity>
-
-                <TouchableOpacity onPress={() => setStateSelected(3)}
-                           style={[
-                               shadowStyle,
-                               {
-                                   backgroundColor: colors.card,
-                                   borderColor: stateSelected === 3?  colors.link : colors.text,
-                                   shadowColor: stateSelected === 3? colors.link: colors.text,
-                               }
-                           ]}
-                           className='my-2 h-40 flex-row border-y-4'>
-
-                    <View className='w-1/2 p-4 pr-0'>
-                        <Text style={textStyle} className='font-extrabold text-2xl text-center'>...Or to You?</Text>
-                        <Text style={textStyle}>Order for delivery </Text>
-                    </View>
-
-                    <View className='w-1/2 p-2'>
-                        <Image source={require('@/assets/images/food-delivery.png')}
-                               resizeMode='contain'
-                               style={{width: undefined, height: undefined, flex: 1}} />
-                    </View>
-                </TouchableOpacity>
-
-                <View className='m-8'>
-                    <LoadingButton text='Next'
-                                   onPress={() => {
-                                       handleSelectedOrderType()
-                                       navigation.navigate('/order/menu')
-                                   }}
-                                   active={stateSelected > 0}/>
+            {loading? (
+                <View className="flex-1 items-center justify-center">
+                    <ActivityIndicator size="large" color={colors.primary}/>
                 </View>
-            </ScrollView>
+            ) : (<>
 
+                <SectionList ref={scrollRef}
+                             sections={filteredMenu}
+                             stickySectionHeadersEnabled={false}
+
+                             onViewableItemsChanged={onViewableItemsChanged}
+                             viewabilityConfig={viewConfigRef}
+
+                             getItemLayout={(data, index) => ({
+                                 length: filteredMenu.length,
+                                 offset: 50 * index,
+                                 index
+                             })}
+
+                             ListHeaderComponent={() =>
+                                 <View>
+                                     <View className="w-full h-48">
+                                         <Image className="object-center"
+                                                style={{ flex: 1, width: undefined, height: undefined }}
+                                                source={require('@/assets/images/Header-image.png')}/>
+                                     </View>
+                                     <View style={backgroundStyle} className="-mt-5 p-4 rounded-t-3xl">
+                                         <Text style={textStyle} className="text-3xl py-4 font-bold text-center">
+                                             Menu
+                                         </Text>
+
+                                         <MenuDivider/>
+
+                                         <Text style={textStyle} className="text-sm pb-3 text-center">
+                                             If you have, or someone you're ordering for has, a food allergy or
+                                             intolerance,
+                                             please make sure the restaurant knows before placing your order.
+                                         </Text>
+                                         <Text style={textStyle} className="text-sm pb-3 text-center">
+                                             You can do this by phone, email, or leaving a message in the
+                                             'Order Notes' section.
+                                         </Text>
+                                         <MenuDivider style={{ transform: [{ rotate: '180deg' }] }}/>
+
+                                     </View>
+                                 </View>
+                             }
+
+                             renderSectionHeader={({ section: { title } }) => (
+                                 <View className="w-full p-4" style={backgroundStyle}>
+                                     <Text style={textStyle}
+                                           className="font-extrabold text-3xl pb-2 text-center">{title}</Text>
+                                     <Divider inset={true} insetType="middle"/>
+                                 </View>
+                             )}
+                             renderItem={({ item, index, section }) => <DishRow item={item}/>}
+                             ListFooterComponent={() =>
+                                 <View style={{ backgroundColor: colors.background }} className="w-full h-72 "/>
+                             }
+                             keyExtractor={item => item.id}
+                />
+            </>)}
+
+            {scrolling?
+
+                <View className="absolute w-full h-full left-0 bottom-0 flex-col items-center justify-evenly">
+                    <View className="left-0 top-0 w-full absolute h-full bg-black opacity-50"/>
+                    <ActivityIndicator size="large" color={colors.primary}/>
+                </View>
+                : null
+            }
+
+            <CartIcon/>
         </View>
-
     )
+
 }

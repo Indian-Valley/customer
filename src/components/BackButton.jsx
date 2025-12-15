@@ -1,29 +1,29 @@
-import {TouchableOpacity, View} from "react-native";
-import React from "react";
-import {useRouter} from "expo-router";
-import {useTheme} from "@react-navigation/native";
-import {Icon} from "@rneui/themed";
+import { useTheme } from '@/src/contexts/ThemeContext'
+import { Icon } from '@rneui/themed'
+import { useRouter } from 'expo-router'
+import { TouchableOpacity } from 'react-native'
 
-export default function BackButton({show=true, backPress}) {
+export default function BackButton({ backPress }) {
 
     const navigation = useRouter()
-    const {colors, shadowStyle} = useTheme()
+    const { colors, shadowStyle } = useTheme()
 
-    const onPress = (backPress!==undefined)? backPress : () => navigation.back()
+    const onPress = (backPress !== undefined)
+        ? backPress
+        : () => {
+            if (navigation.canGoBack()) {
+                navigation.back()
+            } else {
+                if (navigation.canDismiss()) navigation.dismissAll()
+                navigation.replace('/')
+            }
+        }
 
     return (
-        <>
-        {
-            show===true? (
-                <TouchableOpacity onPress={()=>{ onPress() }}
-                                  style={[{backgroundColor: colors.link}, shadowStyle]}
-                                  className='z-10 m-4 w-10 h-10 rounded-full items-center justify-center'>
-                    <Icon name='chevron-left' type='feather' size={24} color={colors.linkText}/>
-                </TouchableOpacity>
-            ) : (
-                <View className='w-10 h-10 m-4' />
-            )
-        }
-        </>
+        <TouchableOpacity onPress={() => { onPress() }}
+                          style={[{ backgroundColor: colors.link }, shadowStyle]}
+                          className="z-10 m-4 w-10 h-10 rounded-full items-center justify-center">
+            <Icon name="chevron-left" type="feather" size={24} color={colors.linkText}/>
+        </TouchableOpacity>
     )
 }

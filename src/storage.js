@@ -5,6 +5,7 @@ export const saveString = async (key, value) => {
         await AsyncStorage.setItem(key, value);
         return true;
     } catch (error) {
+        console.log(error);
         return false;
     }
 };
@@ -21,12 +22,14 @@ export const get = async key => {
             return null;
         }
     } catch (error) {
-        return null;
+        console.log(error);
     }
-};
+}
+export const remove = async (key) => {
+    try {
+        await AsyncStorage.removeItem(key);
 
-export default {
-    saveString,
-    save,
-    get,
-};
+    } catch (error) {
+        console.log(error);
+    }
+}

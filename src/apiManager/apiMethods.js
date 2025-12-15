@@ -3,6 +3,7 @@
 import ENDPOINTS from "./EndPoints";
 
 // const BASE_URL = 'https://indian-valley-server.onrender.com'
+
 const BASE_URL = 'http://localhost:3000'
 
 class APIMethods {
@@ -42,8 +43,8 @@ class APIMethods {
         return this.apiRequest('PATCH', url, data);
     }
 
-    static delete(url) {
-        return this.apiRequest('DELETE', url);
+    static delete(url, data) {
+        return this.apiRequest('DELETE', url, data);
     }
 
     // static events() {

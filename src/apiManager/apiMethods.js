@@ -2,9 +2,8 @@
 
 import ENDPOINTS from "./EndPoints";
 
-// const BASE_URL = 'https://indian-valley-server.onrender.com'
-
-const BASE_URL = 'http://localhost:3000'
+const BASE_URL = 'https://indian-valley-server.onrender.com'
+// const BASE_URL = 'http://localhost:3000'
 
 class APIMethods {
     static apiRequest(method, url, body = {}) {

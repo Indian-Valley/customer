@@ -4,6 +4,7 @@ import { Divider, Icon, ListItem } from '@rneui/themed'
 import { useState } from 'react'
 import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import ApiManager from '@/src/apiManager/apiManager'
 
 export default function AddressAccordion({ address, updateAddress, defaultAddress, setDefaultAddress }) {
 
@@ -29,14 +30,17 @@ export default function AddressAccordion({ address, updateAddress, defaultAddres
             },
             {
                 text: 'Delete',
-                style: 'destructive'
-                // onPress: () => {
-                //     setLoading(true)
-                //     fetch(`https://api.food-delivery-app.com/api/v1/customer/address/${address.id}`, {
-                //         method: 'DELETE',
-                //         headers: {}
-                //     })
-                // }
+                style: 'destructive',
+                onPress: () => {
+                    setLoading(true)
+
+                    async function deleteAddress() {
+                        const res = await ApiManager.deleteAddress(address.id)
+
+                        if (res.success) {
+                        }
+                    }
+                }
             }
         ])
     }
@@ -52,7 +56,9 @@ export default function AddressAccordion({ address, updateAddress, defaultAddres
                                         <Icon name="chevron-down" color={colors.text} type="material-community"/>
                                     }
                                     content={<>
-                                        <Icon name="place" color={colors.text} size={30}/>
+                                        {defaultAddress === address.id? (
+                                            <Icon name="check-circle" type='material' color={colors.text} size={30}/>
+                                        ) : null}
                                         <ListItem.Content>
                                             <ListItem.Title className="px-2" style={textStyle}>
                                                 {(!address.label || address.label === null || address.label === '')? `Address #${address.id}` : address.label}

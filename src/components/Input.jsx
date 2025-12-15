@@ -10,7 +10,7 @@ export default function Input(props) {
               className="flex-row rounded-2xl items-center px-4 mx-4 my-2">
             {props.icon? props.icon : null}
 
-            <TextInput className="py-4 items-center ml-2 mr-0 flex-1"
+            <TextInput className="py-4 items-center ml-2 flex-1"
                        placeholderTextColor={colors.defaultText}
                        style={textStyle}
                        {...props}/>

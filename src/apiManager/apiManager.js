@@ -38,6 +38,10 @@ class ApiManager {
         return APIMethods.post(ENDPOINTS.ADDRESS(), {customer_id, ...address});
     }
 
+    static deleteAddress = (customer_id, address) => {
+        return APIMethods.post(ENDPOINTS.ADDRESS(), {customer_id, ...address});
+    }
+
     static getPreviousOrders = (customer_id) => {
         return APIMethods.get(ENDPOINTS.USER_PREV_ORDERS(customer_id));
     }

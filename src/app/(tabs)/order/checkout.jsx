@@ -40,7 +40,6 @@ export default function Checkout() {
 
     const OPENING_TIME = new Date(2022, 1, 1, 17, 0, 0)
     const CLOSING_TIME = new Date(2022, 1, 1, 22, 0, 0)
-    const [canOrderNow, setCanOrderNow] = useState(true)
     const [orderTimes, setOrderTimes] = useState([])
 
     const SERVICE_FEE = 0.5
@@ -86,36 +85,29 @@ export default function Checkout() {
         const minutes = now.getMinutes()
         const times = []
 
-        const asapTime = new Date((hours * 60 + ((minutes / 5) + 1) * 5 + 40) * 60000) // + 40-45 mins
-
-        // console.log(now, asapTime)
-
-        const timeStart = new Date(asapTime.getHours() * 3_600_000)
-        timeStart.setTime(timeStart.getTime() + ((asapTime.getMinutes() / 30 + 1) * 30))
+        let asapTime, timeStart = new Date()
 
         if (hours > CLOSING_TIME.getHours() || (hours === CLOSING_TIME.getHours() && minutes >= CLOSING_TIME.getMinutes())) {
-            setCanOrderNow(false)
-        }
-        if (hours < OPENING_TIME.getHours() || (hours === OPENING_TIME.getHours() && minutes < OPENING_TIME.getMinutes())) {
-            setCanOrderNow(false)
-        }
-
-        if (!canOrderNow) {
             Alert.alert(`Hey ${user.first_names}`, `We are currently closed, but don't worry! You can place an order, and it will be delivered after we open at ${formatTime(OPENING_TIME)}`)
 
-            const earliestTime = new Date(Math.max(now.getHours() * 3600000 + (now.getMinutes() + 40) * 60000, OPENING_TIME.getHours() * 3600000 + OPENING_TIME.getMinutes() * 60000))
-            timeStart.setHours(earliestTime.getHours())
-            timeStart.setMinutes((earliestTime.getMinutes() / 30 + 1) * 30)
+            timeStart.setHours(OPENING_TIME.getHours())
+            timeStart.setMinutes(OPENING_TIME.getMinutes())
+        } else if (hours < OPENING_TIME.getHours() || (hours === OPENING_TIME.getHours() && minutes < OPENING_TIME.getMinutes())) {
+            Alert.alert(`Hey ${user.first_names}`, `We are currently closed, but don't worry! You can place an order, and it will be delivered after we open at ${formatTime(OPENING_TIME)}`)
 
-            times.push({ label: `ASAP (approx. ${formatTime(earliestTime)})`, value: formatTime(earliestTime) })
+            asapTime = new Date(60000*Math.max(hours * 60 + Math.floor(minutes/5 + 8)*5, OPENING_TIME.getHours() * 60 + OPENING_TIME.getMinutes()))
         } else {
-            times.push({ label: `ASAP (approx. ${formatTime(asapTime)})`, value: formatTime(asapTime) })
+            asapTime = new Date((hours * 60 + (Math.floor(minutes / 5) + 1) * 5 + 40) * 60000) // + 40-45 mins
         }
+
+        timeStart = new Date(asapTime.getHours() * 3_600_000)
+        timeStart.setTime(timeStart.getTime() + (Math.floor(asapTime.getMinutes() / 30) + 1) * 1800000) // nearest half-hour after asap time
+
+        times.push({ label: `ASAP (approx. ${formatTime(asapTime)})`, value: formatTime(asapTime) })
 
         while (timeStart.getHours() < CLOSING_TIME.getHours() || (timeStart.getHours() === CLOSING_TIME.getHours() && timeStart.getMinutes() <= CLOSING_TIME.getMinutes())) {
             times.push({ label: formatTime(timeStart), value: formatTime(timeStart) })
             timeStart.setTime(timeStart.getTime() + 1_800_000) // add 30 mins
-            // timeStart.setTime(timeStart.getHours() * 3_600_000 + timeStart.getMinutes() * 60000 + 1_800_000)
         }
 
         setOrderTimes(times)

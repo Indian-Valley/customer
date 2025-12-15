@@ -1,12 +1,12 @@
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Icon, Tab } from '@rneui/themed'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
 import { selectDeliveryAddress, selectIsASAP, selectOrderTime, selectOrderType } from '../slices/orderDetailsSlice'
 import Input from './Input'
 
-export default function MenuHeader({ menu, filteredMenu, categorySelected, setCategorySelected, searchEntered }) {
+export default function MenuHeader({ menu, categorySelected, setCategorySelected, search, searchEntered }) {
 
     const insets = useSafeAreaInsets()
 
@@ -16,6 +16,11 @@ export default function MenuHeader({ menu, filteredMenu, categorySelected, setCa
     const selectedTime = useSelector(selectOrderTime)
     const selectedAddress = useSelector(selectDeliveryAddress)
     const isASAP = useSelector(selectIsASAP)
+
+    const getTabValue = (category) => {
+        if (category <= 0) return 100
+        return menu.findIndex(item => item.id === category)
+    }
 
     return (
         <View className="relative border-gray-500"
@@ -29,34 +34,40 @@ export default function MenuHeader({ menu, filteredMenu, categorySelected, setCa
                        placeholder="Search menu..."
                        onChangeText={val => searchEntered(val)}
                        autoCapitalize
+                       autoComplete={false}
                        clearButtonMode="always"/>
 
-                <Tab value={categorySelected}
-                     onChange={(e) => setCategorySelected(e)}
-                     scrollable
-                     disableIndicator
-                     variant="default"
-                     buttonStyle={(active) => ({
-                         backgroundColor: active? colors.link : colors.card,
-                         borderColor: colors.link,
-                         borderWidth: StyleSheet.hairlineWidth,
-                         borderRadius: 100,
-                         marginHorizontal: 4
-                     })}>
-                    {
-                        menu.map((category, i) => (
-                            <Tab.Item
-                                title={category.title}
-                                key={category.id}
-                                titleStyle={(active) => ({
-                                    fontSize: 14,
-                                    fontWeight: 'bold',
-                                    color: active? colors.linkText : colors.text
-                                })}/>
-                        ))
-                    }
+                {search? (
+                    <View className="flex-row items-center justify-between px-4 pt-2">
+                        <Text style={textStyle} className="font-bold text-xl">Search Results</Text>
+                    </View>
+                ) : (<Tab value={getTabValue(categorySelected)}
+                          onChange={(e) => setCategorySelected(menu[e].id)}
+                          scrollable
+                          disableIndicator
+                          variant="default"
+                          buttonStyle={(active) => ({
+                              backgroundColor: active? colors.link : colors.card,
+                              borderColor: colors.link,
+                              borderWidth: StyleSheet.hairlineWidth,
+                              borderRadius: 100,
+                              marginHorizontal: 4
+                          })}>
+                        {
+                            menu.map((category, i) => (
+                                <Tab.Item title={category.title}
+                                          key={category.id}
+                                          className='mt-2'
+                                          titleStyle={(active) => ({
+                                              fontSize: 14,
+                                              fontWeight: 'bold',
+                                              color: active? colors.linkText : colors.text
+                                          })}/>
+                            ))
+                        }
 
-                </Tab>
+                    </Tab>
+                )}
 
 
             </View>

@@ -109,7 +109,8 @@ export default function CheckoutDetailsForm({ addresses, setLoading }) {
                                                       }
                                                       dispatch(OrderDetails.setDeliveryAddress(address.id))
                                                   }}
-                                                  className={'p-2 mx-2 border rounded-md ' + (deliveryAddress === address.id? 'bg-gray-400' : 'bg-white')}>
+                                                  style={{ backgroundColor: colors.card, borderColor: deliveryAddress === address.id? colors.link : colors.text}}
+                                                  className={'p-2 mx-2 rounded-md border-2'}>
 
                                     <Text className="font-bold" style={textStyle}>
                                         {(address.label === undefined || address.label === null || address.label === '')? `Address #${address.id}` : address.label}
@@ -121,9 +122,10 @@ export default function CheckoutDetailsForm({ addresses, setLoading }) {
                                 </TouchableOpacity>
                             )}
                             <TouchableOpacity onPress={() => setShowAddAddressModal(true)}
-                                              className='p-2 mx-2 border rounded-md flex-row items-center justify-center'>
+                                              style={{ backgroundColor: colors.card, borderColor: colors.text }}
+                                              className='p-2 mx-2 border-2 rounded-md flex-row items-center justify-center'>
                                 <Icon name="add" type='material' color={colors.link}/>
-                                <Text className="font-bold" style={textStyle}>New Address</Text>
+                                <Text className="font-bold" style={{ color: colors.link }}>New Address</Text>
                             </TouchableOpacity>
 
                         </ScrollView>

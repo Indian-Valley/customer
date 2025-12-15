@@ -1,10 +1,10 @@
 import DishRow from '@/src/components/DishRow'
+import MenuCategoryRow from '@/src/components/MenuCategoryRow'
 import CartIcon from '@/src/components/order/CartIcon'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { get } from '@/src/storage'
-import { Divider } from '@rneui/themed'
-import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Image, SectionList, Text, View } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, FlatList, Image, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import MenuDivider from '../../../components/MenuDivider'
 import MenuHeader from '../../../components/MenuHeader'
@@ -22,17 +22,11 @@ export default function OrdersScreen() {
 
     const [categorySelected, setCategorySelected] = useState(0)
 
-    const [scrolling, setScrolling] = useState(false)
-
     const scrollRef = useRef(null)
 
-    const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-        // console.log(viewableItems.find(item => item.section))
-        const visibleSection = viewableItems.find(item => item.section)?.section?.id
-        if (visibleSection && visibleSection > 0) setCategorySelected(visibleSection - 1)
-    }, [])
-
-    const viewConfigRef = { viewAreaCoveragePercentThreshold: 40 }
+    const getTabValue = (category) => {
+        return menu.findIndex(item => item.id === category)
+    }
 
     useEffect(() => {
 
@@ -54,7 +48,7 @@ export default function OrdersScreen() {
             m.sort((a, b) => Number(a.id) > Number(b.id)? 1 : -1)
 
             setMenu(m)
-            setFilteredMenu(m)
+
             setLoading(false)
         }
 
@@ -62,19 +56,20 @@ export default function OrdersScreen() {
     }, [])
 
     const searchEntered = (search) => {
+        applySearchFilter(search)
+
+        setCategorySelected(0)
         setSearch(search)
-        applyFilters()
-        scrollToCategory(0)
     }
 
-    const searchFilter = (item) => {
-        if (search) {
-            return item.name.toLowerCase().includes(search.toLowerCase())
+    const applySearchFilter = (searchTerm) => {
+        const searchFilter = (item) => {
+            return item.name.includes(searchTerm.toUpperCase())
         }
-        return true
-    }
 
-    const applyFilters = () => {
+        if (!searchTerm || searchTerm === '') {
+            return
+        }
 
         let filteredMenu = []
 
@@ -95,96 +90,90 @@ export default function OrdersScreen() {
     }
 
     const scrollToCategory = (category) => {
-        scrollRef.current.scrollToLocation({ animated: true, sectionIndex: category, itemIndex: 0 })
+        if (search) return
         setCategorySelected(category)
-    }
 
-    const scrollToCategoryBackup = () => {
-        setScrolling(true)
-
-        // setTimeout(() => scrollRef.current.scrollToLocation({ animated: true, sectionIndex: categorySelected/2,
-        // itemIndex: 0 }), 1000) scrollRef.current.scrollToLocation({ animated: true, sectionIndex: categorySelected,
-        // itemIndex: 0 })
+        if (category === 0) return
+        setTimeout(() => {
+            scrollRef.current.scrollToIndex({ animated: true, index: getTabValue(category) })
+        }, 100)
     }
 
     return (
         <View style={backgroundStyle} className="flex-1">
 
             <View className="w-full z-40">
-                <MenuHeader menu={filteredMenu} categorySelected={categorySelected}
-                            setCategorySelected={scrollToCategory} searchEntered={searchEntered}/>
+                <MenuHeader menu={menu}
+                            categorySelected={categorySelected}
+                            setCategorySelected={scrollToCategory}
+                            search={search}
+                            searchEntered={searchEntered}/>
             </View>
 
             {loading? (
-                <View className="flex-1 items-center justify-center">
+                <View className="flex-1 items-center z-50 justify-center">
                     <ActivityIndicator size="large" color={colors.primary}/>
                 </View>
             ) : (<>
 
-                <SectionList ref={scrollRef}
-                             sections={filteredMenu}
-                             stickySectionHeadersEnabled={false}
+                {search? (<>
+                    <ScrollView>
+                        {filteredMenu.map(section => (
+                            <View key={section.id} className="p-4">
+                                <Text style={textStyle} className="text-lg font-bold py-2 text-center">
+                                    {section.title}
+                                </Text>
+                                {
+                                    section.data.map(dish => (<DishRow key={dish.id} item={dish}/>))
+                                }
+                            </View>
+                        ))}
+                        <View className="w-full h-72"/>
+                    </ScrollView>
+                </>) : (
+                    <FlatList ref={scrollRef}
+                              data={menu}
 
-                             onViewableItemsChanged={onViewableItemsChanged}
-                             viewabilityConfig={viewConfigRef}
+                              ListHeaderComponent={() =>
+                                  <View>
+                                      <View className="w-full h-48">
+                                          <Image className="object-center"
+                                                 style={{ flex: 1, width: undefined, height: undefined }}
+                                                 source={require('@/assets/images/Header-image.png')}/>
+                                      </View>
+                                      <View style={backgroundStyle} className="-mt-5 p-4 rounded-t-3xl">
+                                          <Text style={textStyle} className="text-3xl py-4 font-bold text-center">
+                                              Menu
+                                          </Text>
 
-                             getItemLayout={(data, index) => ({
-                                 length: filteredMenu.length,
-                                 offset: 50 * index,
-                                 index
-                             })}
+                                          <MenuDivider/>
 
-                             ListHeaderComponent={() =>
-                                 <View>
-                                     <View className="w-full h-48">
-                                         <Image className="object-center"
-                                                style={{ flex: 1, width: undefined, height: undefined }}
-                                                source={require('@/assets/images/Header-image.png')}/>
-                                     </View>
-                                     <View style={backgroundStyle} className="-mt-5 p-4 rounded-t-3xl">
-                                         <Text style={textStyle} className="text-3xl py-4 font-bold text-center">
-                                             Menu
-                                         </Text>
+                                          <Text style={textStyle} className="text-sm pb-3 text-center">
+                                              If you have, or someone you're ordering for has, a food allergy or
+                                              intolerance,
+                                              please make sure the restaurant knows before placing your order.
+                                          </Text>
+                                          <Text style={textStyle} className="text-sm pb-3 text-center">
+                                              You can do this by phone, email, or leaving a message in the
+                                              'Order Notes' section.
+                                          </Text>
+                                          <MenuDivider style={{ transform: [{ rotate: '180deg' }] }}/>
 
-                                         <MenuDivider/>
+                                      </View>
+                                  </View>
+                              }
+                              renderItem={({ item }) => <MenuCategoryRow section={item}
+                                                                         active={categorySelected === item.id}
+                                                                         setActive={(category) => scrollToCategory(category)}/>}
+                              ListFooterComponent={() =>
+                                  <View style={{ backgroundColor: colors.background }} className="w-full h-72 "/>
+                              }
+                              keyExtractor={item => item.id}
+                              extraData={categorySelected}
+                    />
+                )}
 
-                                         <Text style={textStyle} className="text-sm pb-3 text-center">
-                                             If you have, or someone you're ordering for has, a food allergy or
-                                             intolerance,
-                                             please make sure the restaurant knows before placing your order.
-                                         </Text>
-                                         <Text style={textStyle} className="text-sm pb-3 text-center">
-                                             You can do this by phone, email, or leaving a message in the
-                                             'Order Notes' section.
-                                         </Text>
-                                         <MenuDivider style={{ transform: [{ rotate: '180deg' }] }}/>
-
-                                     </View>
-                                 </View>
-                             }
-
-                             renderSectionHeader={({ section: { title } }) => (
-                                 <View className="w-full p-4" style={backgroundStyle}>
-                                     <Text style={textStyle}
-                                           className="font-extrabold text-3xl pb-2 text-center">{title}</Text>
-                                     <Divider inset={true} insetType="middle"/>
-                                 </View>
-                             )}
-                             renderItem={({ item, index, section }) => <DishRow item={item}/>}
-                             ListFooterComponent={() =>
-                                 <View style={{ backgroundColor: colors.background }} className="w-full h-72 "/>
-                             }
-                             keyExtractor={item => item.id}
-                />
-            </>)}
-
-            {scrolling?
-
-                <View className="absolute w-full h-full left-0 bottom-0 flex-col items-center justify-evenly">
-                    <View className="left-0 top-0 w-full absolute h-full bg-black opacity-50"/>
-                    <ActivityIndicator size="large" color={colors.primary}/>
-                </View>
-                : null
+            </>)
             }
 
             <CartIcon/>

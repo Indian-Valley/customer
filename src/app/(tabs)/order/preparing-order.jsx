@@ -1,7 +1,7 @@
 import ApiManager from '@/src/apiManager/apiManager'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { selectCartItems } from '@/src/slices/cartSlice'
+import { selectCartItems, selectCartTotal } from '@/src/slices/cartSlice'
 import * as OrderDetails from '@/src/slices/orderDetailsSlice'
 
 import { useRouter } from 'expo-router'
@@ -17,6 +17,7 @@ export default function OrderPreparingScreen() {
     const { user } = useAuth()
 
     const cartItems = useSelector(selectCartItems)
+    const cartTotal = useSelector(selectCartTotal)
     const orderTotal = useSelector(OrderDetails.selectOrderTotal)
     const orderType = useSelector(OrderDetails.selectOrderType)
     const orderASAP = useSelector(OrderDetails.selectIsASAP)
@@ -58,21 +59,24 @@ export default function OrderPreparingScreen() {
             let notes = orderNotes? orderNotes.trim() : ''
             notes = deliveryNotes? (notes.length > 0? notes + '\n\n' + deliveryNotes : deliveryNotes) : notes
 
-            const res = await ApiManager.newOrder(
-                `${user.first_names} ${user.last_name}`,
-                user.customer_id,
-                orderItems,
-                orderTotal,
-                delivery,
-                orderASAP,
-                orderTime,
-                orderPaymentMethod,
-                delivery? orderAddress : null,
-                notes.length > 0? notes : null,
-                pointsRedeemed,
-                pointsEarned,
-
-            )
+            const res = await ApiManager.newOrder({
+                    customer_name: `${user.first_names} ${user.last_name}`,
+                    customer_id: user.customer_id,
+                    items: orderItems,
+                    subtotal: cartTotal,
+                    total_price: orderTotal,
+                    is_delivery: delivery,
+                    is_asap: orderASAP,
+                    target_time: orderTime,
+                    payment_method: orderPaymentMethod,
+                    delivery_address: delivery? orderAddress : null,
+                    notes: notes.length > 0? notes : null,
+                    points_redeemed: pointsRedeemed,
+                    points_earned: pointsEarned,
+                    delivery_fee: deliveryFee,
+                    service_fee: serviceFee,
+                    discounts: discounts,
+            })
             console.log('res', res)
 
             navigation.dismiss()

@@ -18,8 +18,8 @@ class ApiManager {
         return APIMethods.get(ENDPOINTS.SPECIFIC_ORDER(id));
     }
 
-    static newOrder = (customer_name, customer_id, items, total_price, is_delivery, is_asap, target_time, payment_method, delivery_address, notes, points_redeemed, points_earned) => {
-        return APIMethods.post(ENDPOINTS.ORDERS(), {customer_name, customer_id, items, total_price, is_delivery, is_asap, target_time, payment_method, delivery_address, notes, points_redeemed, points_earned});
+    static newOrder = (orderDetails) => {
+        return APIMethods.post(ENDPOINTS.ORDERS(), orderDetails);
     }
 
     static updateOrderStatus = (id, data) => {

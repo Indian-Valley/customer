@@ -1,13 +1,15 @@
 import DishRow from '@/src/components/DishRow'
+import DishRowWithOptions from '@/src/components/DishRowWithOptions'
 import MenuCategoryRow from '@/src/components/MenuCategoryRow'
+import MenuDivider from '@/src/components/MenuDivider'
+import MenuHeader from '@/src/components/MenuHeader'
 import CartIcon from '@/src/components/order/CartIcon'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { get } from '@/src/storage'
-import React, { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, Image, ScrollView, Text, View } from 'react-native'
+import { Icon } from '@rneui/themed'
+import { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import MenuDivider from '../../../components/MenuDivider'
-import MenuHeader from '../../../components/MenuHeader'
 
 export default function OrdersScreen() {
 
@@ -23,6 +25,8 @@ export default function OrdersScreen() {
     const [categorySelected, setCategorySelected] = useState(0)
 
     const scrollRef = useRef(null)
+
+    const [searching, setSearching] = useState(false)
 
     const getTabValue = (category) => {
         return menu.findIndex(item => item.id === category)
@@ -56,15 +60,32 @@ export default function OrdersScreen() {
     }, [])
 
     const searchEntered = (search) => {
-        applySearchFilter(search)
-
+        setSearching(true)
         setCategorySelected(0)
         setSearch(search)
+
+
+        setTimeout(() => {
+            applySearchFilter(search)
+        }, 250)
     }
 
-    const applySearchFilter = (searchTerm) => {
+
+    const applySearchFilter = async (searchTerm) => {
+
         const searchFilter = (item) => {
-            return item.name.includes(searchTerm.toUpperCase())
+            if (item.options) {
+                for (const option of item.options) {
+                    const optionName = (option.prefix? option.prefix + ' ' : '')
+                        + item.name + (option.suffix? ' ' + option.suffix : '')
+                    if (optionName.includes(searchTerm.toUpperCase())) {
+                        return true
+                    }
+                }
+                return false
+            } else {
+                return item.name.includes(searchTerm.toUpperCase())
+            }
         }
 
         if (!searchTerm || searchTerm === '') {
@@ -87,6 +108,8 @@ export default function OrdersScreen() {
         })
 
         setFilteredMenu(filteredMenu)
+
+        setSearching(false)
     }
 
     const scrollToCategory = (category) => {
@@ -111,67 +134,107 @@ export default function OrdersScreen() {
             </View>
 
             {loading? (
-                <View className="flex-1 items-center z-50 justify-center">
-                    <ActivityIndicator size="large" color={colors.primary}/>
+                <View style={styles.loadingWrap}>
+                    <ActivityIndicator size="large" color={colors.link}/>
+                    <Text style={[textStyle, styles.loadingText]}>Loading menu…</Text>
                 </View>
             ) : (<>
 
-                {search? (<>
-                    <ScrollView>
-                        {filteredMenu.map(section => (
-                            <View key={section.id} className="p-4">
-                                <Text style={textStyle} className="text-lg font-bold py-2 text-center">
-                                    {section.title}
-                                </Text>
-                                {
-                                    section.data.map(dish => (<DishRow key={dish.id} item={dish}/>))
-                                }
-                            </View>
-                        ))}
-                        <View className="w-full h-72"/>
-                    </ScrollView>
-                </>) : (
-                    <FlatList ref={scrollRef}
-                              data={menu}
+                {search? (
+                    searching? (
+                        <View style={styles.loadingWrap}>
+                            <ActivityIndicator size="large" color={colors.link}/>
+                        </View>
+                    ) : (
+                        <ScrollView showsVerticalScrollIndicator={false}>
+                            {filteredMenu.length === 0? (
+                                <View style={styles.emptySearch}>
+                                    <View style={[styles.emptyIconWrap, { backgroundColor: colors.border + '18' }]}>
+                                        <Icon name="search-off" type="material" size={36} color={colors.border}/>
+                                    </View>
+                                    <Text style={[textStyle, styles.emptyTitle]}>No Results</Text>
+                                    <Text style={[textStyle, styles.emptySubtitle]}>
+                                        Try a different search term
+                                    </Text>
+                                </View>
+                            ) : (
+                                 filteredMenu.map(section => (
+                                     <View key={section.id} style={styles.searchSection}>
+                                         <View style={styles.searchSectionHeader}>
+                                             <View style={[styles.searchSectionDot, { backgroundColor: colors.link }]}/>
+                                             <Text style={[textStyle, styles.searchSectionTitle]}>
+                                                 {section.title}
+                                             </Text>
+                                             <Text style={[textStyle, styles.searchSectionCount]}>
+                                                 {section.data.length} {section.data.length === 1? 'item' : 'items'}
+                                             </Text>
+                                         </View>
+                                         {
+                                             section.data.map(item => item.options?
+                                                                      <DishRowWithOptions key={item.id} item={item}/> :
+                                                                      <DishRow key={item.id} item={item}/>
+                                             )
+                                         }
+                                     </View>
+                                 ))
+                             )}
+                            <View className="w-full h-72"/>
+                        </ScrollView>
+                    )
+                ) : (
+                     <FlatList ref={scrollRef}
+                               data={menu}
 
-                              ListHeaderComponent={() =>
-                                  <View>
-                                      <View className="w-full h-48">
-                                          <Image className="object-center"
-                                                 style={{ flex: 1, width: undefined, height: undefined }}
-                                                 source={require('@/assets/images/Header-image.png')}/>
-                                      </View>
-                                      <View style={backgroundStyle} className="-mt-5 p-4 rounded-t-3xl">
-                                          <Text style={textStyle} className="text-3xl py-4 font-bold text-center">
-                                              Menu
-                                          </Text>
+                               ListHeaderComponent={() =>
+                                   <View>
+                                       {/* ── Hero Banner ── */}
+                                       <View style={styles.heroBanner}>
+                                           <Image className="object-center"
+                                                  style={{ flex: 1, width: undefined, height: undefined }}
+                                                  source={require('@/assets/images/Header-image.png')}/>
+                                       </View>
 
-                                          <MenuDivider/>
+                                       {/* ── Menu Title & Allergy Notice ── */}
+                                       <View style={[backgroundStyle, styles.menuTitleWrap]}>
+                                           <Text style={[textStyle, styles.menuTitle]}>
+                                               Menu
+                                           </Text>
 
-                                          <Text style={textStyle} className="text-sm pb-3 text-center">
-                                              If you have, or someone you're ordering for has, a food allergy or
-                                              intolerance,
-                                              please make sure the restaurant knows before placing your order.
-                                          </Text>
-                                          <Text style={textStyle} className="text-sm pb-3 text-center">
-                                              You can do this by phone, email, or leaving a message in the
-                                              'Order Notes' section.
-                                          </Text>
-                                          <MenuDivider style={{ transform: [{ rotate: '180deg' }] }}/>
 
-                                      </View>
-                                  </View>
-                              }
-                              renderItem={({ item }) => <MenuCategoryRow section={item}
-                                                                         active={categorySelected === item.id}
-                                                                         setActive={(category) => scrollToCategory(category)}/>}
-                              ListFooterComponent={() =>
-                                  <View style={{ backgroundColor: colors.background }} className="w-full h-72 "/>
-                              }
-                              keyExtractor={item => item.id}
-                              extraData={categorySelected}
-                    />
-                )}
+                                           {/* Allergy notice card */}
+                                           <View style={[
+                                               styles.allergyCard,
+                                               { backgroundColor: colors.card },
+                                               shadowStyle
+                                           ]}>
+                                               <View style={[styles.allergyIconWrap, { backgroundColor: '#e5a93b22' }]}>
+                                                   <Icon name="warning" type="material" size={20} color="#e5a93b"/>
+                                               </View>
+                                               <View style={styles.allergyTextWrap}>
+                                                   <Text style={[textStyle, styles.allergyTitle]}>Allergy
+                                                       Information</Text>
+                                                   <Text style={[textStyle, styles.allergyBody]}>
+                                                       If you have a food allergy or intolerance, please let the
+                                                       restaurant know before placing your order via phone, email, or
+                                                       the 'Order Notes' section.
+                                                   </Text>
+                                               </View>
+                                           </View>
+
+                                           <MenuDivider/>
+                                       </View>
+                                   </View>
+                               }
+                               renderItem={({ item }) => <MenuCategoryRow section={item}
+                                                                          active={categorySelected === item.id}
+                                                                          setActive={(category) => scrollToCategory(category)}/>}
+                               ListFooterComponent={() =>
+                                   <View style={{ backgroundColor: colors.background }} className="w-full h-72 "/>
+                               }
+                               keyExtractor={item => item.id}
+                               extraData={categorySelected}
+                     />
+                 )}
 
             </>)
             }
@@ -181,3 +244,130 @@ export default function OrdersScreen() {
     )
 
 }
+
+const styles = StyleSheet.create({
+    // Loading
+    loadingWrap: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12
+    },
+    loadingText: {
+        fontSize: 14,
+        opacity: 0.5
+    },
+
+    // Hero
+    heroBanner: {
+        width: '100%',
+        height: 192
+    },
+    heroFade: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 60
+    },
+
+    // Menu title area
+    menuTitleWrap: {
+        marginTop: -20,
+        paddingHorizontal: 16,
+        paddingTop: 16,
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24
+    },
+    menuTitle: {
+        fontSize: 32,
+        fontWeight: '800',
+        textAlign: 'center',
+        paddingVertical: 16,
+        letterSpacing: 0.5
+    },
+
+    // Allergy card
+    allergyCard: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 12,
+        padding: 16,
+        borderRadius: 16,
+        marginHorizontal: 16,
+        marginBottom: 32
+    },
+    allergyIconWrap: {
+        width: 36,
+        height: 36,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 2
+    },
+    allergyTextWrap: {
+        flex: 1
+    },
+    allergyTitle: {
+        fontSize: 14,
+        fontWeight: '700',
+        marginBottom: 4
+    },
+    allergyBody: {
+        fontSize: 12,
+        opacity: 0.6,
+        lineHeight: 18
+    },
+
+    // Search results
+    searchSection: {
+        paddingHorizontal: 8,
+        paddingTop: 12
+    },
+    searchSectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingHorizontal: 8,
+        paddingBottom: 8
+    },
+    searchSectionDot: {
+        width: 8,
+        height: 8,
+        borderRadius: 4
+    },
+    searchSectionTitle: {
+        fontSize: 17,
+        fontWeight: '700',
+        flex: 1
+    },
+    searchSectionCount: {
+        fontSize: 12,
+        opacity: 0.5
+    },
+
+    // Empty search
+    emptySearch: {
+        alignItems: 'center',
+        paddingTop: 80,
+        paddingHorizontal: 32
+    },
+    emptyIconWrap: {
+        width: 72,
+        height: 72,
+        borderRadius: 20,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 16
+    },
+    emptyTitle: {
+        fontSize: 18,
+        fontWeight: '700',
+        marginBottom: 4
+    },
+    emptySubtitle: {
+        fontSize: 14,
+        opacity: 0.5,
+        textAlign: 'center'
+    }
+})

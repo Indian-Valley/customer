@@ -28,11 +28,12 @@ export function ThemeProvider({ children }) {
                 setTheme('dark');
             } else {
                 setTheme('light');
-            }        }
+            }
+        }
     }, [settings.darkMode, settings.followSystemTheme]);
 
     return (
-        <ThemeContext.Provider value={ (theme==='dark')? darkTheme: lightTheme }>
+        <ThemeContext.Provider value={ (theme==='dark')? darkTheme : lightTheme }>
             {children}
         </ThemeContext.Provider>
     );

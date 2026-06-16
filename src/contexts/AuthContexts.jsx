@@ -1,31 +1,30 @@
-import {createContext, useContext, useState} from "react";
+import { createContext, useContext, useState } from 'react'
 
-const AuthContext = createContext();
+const AuthContext = createContext()
 
-export const AuthProvider = ({children}) => {
+export const AuthProvider = ({ children }) => {
 
-    const [userDataLoading, setUserDataLoading] = useState(false);
-    const [user, setUser] = useState(null);
+    const [userDataLoading, setUserDataLoading] = useState(false)
+    const [user, setUser] = useState(null)
 
     const setAuth = (authUser) => {
-        setUser(authUser);
+        setUser(authUser)
     }
 
     const setUserData = userData => {
-        setUser({...userData});
+        setUser({ ...userData })
     }
 
     const updateUserData = userData => {
-        setUser({...user, ...userData});
-
-        console.log(user);
+        setUser({ ...user, ...userData })
     }
 
     return (
-        <AuthContext.Provider value={{user, setAuth, setUserData, updateUserData, userDataLoading, setUserDataLoading}}>
+        <AuthContext.Provider
+            value={{ user, setAuth, setUserData, updateUserData, userDataLoading, setUserDataLoading }}>
             {children}
         </AuthContext.Provider>
     )
-};
+}
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => useContext(AuthContext)

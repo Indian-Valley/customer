@@ -6,9 +6,12 @@ const ENDPOINTS = {
     CUSTOMER_SIGNUP: () => `/customer-signup`,
     DELETE_CUSTOMER: () => `/customer`,
 
+    NOTIFICATIONS: (id) => `/notifications/${id}`,
+
     ORDERS: () => `/orders`,
     SPECIFIC_ORDER: (id) => `/orders/${id}`,
-    CUSTOMER_ADDRESS: (id)=> `/addresses/${id}`,
+    CUSTOMER_ADDRESS: (id)=> `/addresses/customer/${id}`,
+    SPECIFIC_ADDRESS: (id)=> `/addresses/${id}`,
     ADDRESS: ()=> `/addresses`,
     MENU_ITEMS: ()=> `/menu/items`,
     MENU_CATEGORIES: ()=> `/menu/categories`,
@@ -20,9 +23,11 @@ const ENDPOINTS = {
     STRIPE_CHECKOUT: () => `/stripe/checkout`,
 
     POINTS: (id) => `/points/${id}`,
+    CUSTOMER_POINTS: (id) => `/customers/${id}/points`,
+    VALIDATE_POINTS_REDEMPTION: () => `/points/validate`,
     NEW_POINTS_TRANSACTION: () => `/points`,
 
-    EVENTS: (id) => `/events/customers/${id}`,
+    EVENTS: (id) => `/events/customer/${id}`,
 }
 
 export default ENDPOINTS;

@@ -29,7 +29,7 @@ export default function MenuHeader({ menu, categorySelected, setCategorySelected
                   borderBottomWidth: StyleSheet.hairlineWidth,
                   paddingTop: insets.top
               }}>
-            <View className="pb-4">
+            <View className="pb-2">
                 <Input icon={<Icon name="search" size={24} color={colors.text}/>}
                        placeholder="Search menu..."
                        onChangeText={val => searchEntered(val)}
@@ -45,22 +45,24 @@ export default function MenuHeader({ menu, categorySelected, setCategorySelected
                           onChange={(e) => setCategorySelected(menu[e].id)}
                           scrollable
                           disableIndicator
+                          dense
                           variant="default"
                           buttonStyle={(active) => ({
                               backgroundColor: active? colors.link : colors.card,
                               borderColor: colors.link,
                               borderWidth: StyleSheet.hairlineWidth,
                               borderRadius: 100,
-                              marginHorizontal: 4
+                              marginHorizontal: 2,
                           })}>
                         {
                             menu.map((category, i) => (
                                 <Tab.Item title={category.title}
                                           key={category.id}
-                                          className='mt-2'
+
                                           titleStyle={(active) => ({
-                                              fontSize: 14,
+                                              fontSize: 12,
                                               fontWeight: 'bold',
+
                                               color: active? colors.linkText : colors.text
                                           })}/>
                             ))

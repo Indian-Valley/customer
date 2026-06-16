@@ -60,7 +60,7 @@ export default function EditDataScreen() {
         const submitData = async () => {
 
             const res = await ApiManager.updateCustomerDetails(user.customer_id, {
-                first_name: firstNameVal,
+                first_names: firstNameVal,
                 last_name: lastNameVal,
                 tel: phoneVal
             })
@@ -193,12 +193,8 @@ export default function EditDataScreen() {
                                 <ListItem.Content>
                                     <ListItem.Title style={textStyle}>Email</ListItem.Title>
                                 </ListItem.Content>
-                                <ListItem.Input placeholder="Enter Email..."
-                                                value={emailVal}
-                                                onChangeText={(text) => {
-                                                    setEmailVal(text)
-                                                    setChangedEmail(true)
-                                                }}
+                                <ListItem.Input placeholder={emailVal}
+                                                readOnly={true}
                                                 style={textStyle}/>
                             </ListItem>
                         </View>

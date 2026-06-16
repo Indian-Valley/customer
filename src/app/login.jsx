@@ -1,17 +1,17 @@
+import Header from '@/src/components/Header'
+import Input from '@/src/components/Input'
+import LoadingButton from '@/src/components/LoadingButton'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { supabase } from '@/src/lib/supabase'
 import { Icon } from '@rneui/themed'
 import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
 
-import { Alert, Pressable, Text, TouchableOpacity, View } from 'react-native'
-import Header from '../components/Header'
-import Input from '../components/Input'
-import LoadingButton from '../components/LoadingButton'
-import { supabase } from '../lib/supabase'
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
 
 
 export default function LoginScreen() {
-    const { colors, textStyle, shadowStyle, backgroundStyle } = useTheme()
+    const { colors, textStyle, backgroundStyle } = useTheme()
 
     const emailRef = useRef('')
     const passwordRef = useRef('')
@@ -42,58 +42,54 @@ export default function LoginScreen() {
 
         } else {
             console.log('Success', 'Logged in!')
-            navigation.replace('/')
         }
     }
 
     return (
         <View style={backgroundStyle} className="flex-1">
             <Header title="Login" hasBack={true}/>
+            <ScrollView className="p-6">
 
-            <View className="p-5">
-                <Text style={textStyle} className="text-3xl font-extrabold">Hey,</Text>
-                <Text style={textStyle} className="text-3xl font-extrabold">Welcome back!</Text>
+                <View className="mx-2 mt-4 p-2 rounded-3xl" style={{ backgroundColor: colors.card }}>
 
-            </View>
-            <View className="p-5">
-                <Text style={textStyle} className="text-sm">Please enter your login details below to continue.</Text>
-                <Input
-                    icon={<Icon name="mail" size={26} color={colors.text}/>}
-                    placeholder="Please enter your email."
-                    onChangeText={val => emailRef.current = val}
-                    keyboardType="email-address"
-                    autoComplete="email"
-                    autoCapitalize="none"
-                    clearButtonMode="always"/>
-                <Input
-                    icon={<Icon name="password" size={26} color={colors.text}/>}
-                    placeholder="Please enter your password."
-                    onChangeText={val => passwordRef.current = val}
-                    autoCapitalize="none"
-                    autoComplete="password"
-                    clearButtonMode="always"
-                    secureTextEntry/>
-                <Pressable style={({ pressed }) => [{ opacity: pressed? 0.5 : 1.0 }]}
-                           onPress={() => {}}>
-                    <Text style={{ color: colors.link }} className="text-right font-semibold mt-2">Forgot
-                        password?</Text>
-                </Pressable>
+                    <View className="p-5">
+                        <Text style={textStyle} className="text-3xl font-extrabold">Hey,</Text>
+                        <Text style={textStyle} className="text-3xl font-extrabold">Welcome back!</Text>
+                        <Text style={textStyle} className="text-xs opacity-60 w-full pt-2">
+                            Please enter your login details below to continue.
+                        </Text>
+                    </View>
 
-            </View>
+                    <Input icon={<Icon name="mail" size={26} color={colors.text}/>}
+                           placeholder="Please enter your email."
+                           onChangeText={val => emailRef.current = val}
+                           keyboardType="email-address"
+                           autoComplete="email"
+                           autoCapitalize="none"
+                           clearButtonMode="always"/>
+                    <Input icon={<Icon name="password" size={26} color={colors.text}/>}
+                           placeholder="Please enter your password."
+                           onChangeText={val => passwordRef.current = val}
+                           autoCapitalize="none"
+                           autoComplete="password"
+                           clearButtonMode="always"
+                           secureTextEntry/>
+                    <Pressable style={({ pressed }) => [{ opacity: pressed? 0.5 : 1.0 }]}
+                               onPress={() => {}}>
+                        <Text style={{ color: colors.link }}
+                              className="text-right font-semibold pr-4 pb-4 -m-1">
+                            Forgot password?
+                        </Text>
+                    </Pressable>
 
-            <View className="mx-5">
+                </View>
+                <View className="mt-6 mx-1">
+                    <LoadingButton text="Login"
+                                   loading={isLoading}
+                                   onPress={handleLogin}/>
+                </View>
 
-                <LoadingButton text="Login"
-                               loading={isLoading}
-                               onPress={handleLogin}/>
-                <TouchableOpacity
-                    style={shadowStyle} className="bg-white py-4 my-10 bottom-2 justify-items-center rounded-3xl"
-                    onPress={() => {}}>
-
-                    <Text className="text-center m-1 font-semibold">Sign in with Google</Text>
-                </TouchableOpacity>
-            </View>
-
+            </ScrollView>
 
             <View className="mt-auto px-4">
 
@@ -107,7 +103,6 @@ export default function LoginScreen() {
                     </Pressable>
                 </View>
             </View>
-
         </View>
     )
 

@@ -1,100 +1,211 @@
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { Divider, Icon, ListItem } from '@rneui/themed'
-import { useEffect, useState } from 'react'
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { formatDateFull } from '@/src/utils/formatter'
+import { Icon } from '@rneui/themed'
+import { useState } from 'react'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
-const formatDate = (date) => {
-    let formatted = new Date(date)
 
-    return formatted.toLocaleDateString('en-GB', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: 'numeric'
-    })
-}
+export default function OrderAccordion({ order, address }) {
 
-export default function OrderAccordion({ order }) {
-
-    const { colors, textStyle } = useTheme()
+    const { colors, textStyle, shadowStyle } = useTheme()
     const [expanded, setExpanded] = useState(false)
 
     return (
-        <View style={{ backgroundColor: colors.card }} className="my-2 mx-4 rounded-2xl border-2 border-gray-500">
-            <ListItem.Accordion
-                key={order.id}
-                icon={<Icon name={'chevron-down'} color={colors.text} type="material-community"/>}
-                containerStyle={{ backgroundColor: 'none' }}
-                content={
-                    <>
-                        <Icon name={order.is_delivery? 'moped' : 'food-takeout-box'} size={30}
-                              type="material-community" color={colors.text}/>
-                        <ListItem.Content className='pl-4'>
-                            <View className="w-full flex-row justify-between items-center py-2">
-                                <ListItem.Title
-                                    style={textStyle}>Order
-                                    #{order.id}</ListItem.Title>
-                                <Text style={textStyle}>£{order.total_price.toFixed(2)}</Text>
+        <View style={[styles.container, { borderBottomColor: colors.border + '18' }]}>
+            <TouchableOpacity
+                onPress={() => setExpanded(!expanded)}
+                activeOpacity={0.7}
+                style={styles.header}>
 
-                            </View>
-                            <ListItem.Subtitle style={textStyle}
-                                               className="text-xs">{formatDate(order.created_at)}</ListItem.Subtitle>
-                        </ListItem.Content>
-                    </>
-                }
-                isExpanded={expanded}
-                onPress={() => {
-                    setExpanded(!expanded)
-                }}
-            >
-                <View className="p-4">
-
-                    <Divider inset={true} insetType="middle"/>
-                    <View className="py-4">
-
-                        {order.items.map((item, i) => (
-                            <View key={i} className="flex-row justify-between py-1">
-                                <Text style={textStyle}>{item.quantity}x {item.name}</Text>
-                                <Text style={textStyle}>£{item.price.toFixed(2)}</Text>
-                            </View>
-                        ))}
-
-                        {order.is_delivery
-                            ? (<>
-                                <Text>Delivery to</Text>
-                                <Text>{order.delivery_address}</Text>
-                            </>)
-                            : null
-                        }
-
-                    </View>
-                    <Divider inset={true} insetType="middle"/>
-
-                    <View className="flex-row justify-between items-center mt-4 ">
-                        <Text style={textStyle} className="font-bold text-lg">Enjoyed it?</Text>
-                        <TouchableOpacity
-                            style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: colors.link }}
-                            onPress={() => {}}
-                            className="px-4 py-2 rounded-full">
-                            <Text style={{ color: colors.link }}
-                                  className="text-lg font-bold">Leave a Review</Text>
-                        </TouchableOpacity>
-                    </View>
-                    <View className="flex-row justify-between mt-4 items-center">
-                        <Text style={textStyle} className="font-bold text-lg">Want it again?</Text>
-                        <TouchableOpacity
-                            style={{ borderWidth: StyleSheet.hairlineWidth, borderColor: colors.link }}
-                            onPress={() => {}}
-                            className="px-4 py-2 rounded-full">
-                            <Text style={{ color: colors.link }}
-                                  className="text-lg font-bold">Reorder Now</Text>
-                        </TouchableOpacity>
-                    </View>
+                <View style={[styles.iconWrap, { backgroundColor: colors.link + '15' }]}>
+                    <Icon
+                        name={order.is_delivery? 'moped' : 'food-takeout-box'}
+                        size={22}
+                        type="material-community"
+                        color={colors.link}/>
                 </View>
 
-            </ListItem.Accordion>
+                <View style={styles.headerContent}>
+                    <View style={styles.headerTopRow}>
+                        <Text style={[textStyle, styles.orderTitle]}>Order #{order.id}</Text>
+                        <Text style={[textStyle, styles.orderPrice]}>£{order.total_price.toFixed(2)}</Text>
+                    </View>
+                    <Text style={[textStyle, styles.orderDate]}>{formatDateFull(order.created_at)}</Text>
+                </View>
+
+                <Icon
+                    name={expanded? 'chevron-up' : 'chevron-down'}
+                    type="material-community"
+                    size={20}
+                    color={colors.border}/>
+            </TouchableOpacity>
+
+            {expanded && (
+                <View style={styles.expandedContent}>
+                    <View style={[styles.divider, { backgroundColor: colors.border + '15' }]}/>
+
+                    {/* Item list */}
+                    <View style={styles.itemsList}>
+                        {order.items.map((item, i) => (
+                            <View key={i} style={styles.itemRow}>
+                                <View style={[styles.qtyBadge, { backgroundColor: colors.link + '15' }]}>
+                                    <Text style={[styles.qtyText, { color: colors.link }]}>{item.quantity}x</Text>
+                                </View>
+                                <Text style={[textStyle, styles.itemName]}>{item.name}</Text>
+                                <Text style={[textStyle, styles.itemPrice]}>£{item.price.toFixed(2)}</Text>
+                            </View>
+                        ))}
+                    </View>
+
+                    {order.is_delivery && (
+                        <View style={[styles.deliveryInfo, { backgroundColor: colors.link + '08' }]}>
+                            <Icon name="place" type="material" size={16} color={colors.link}/>
+                            <View>
+                                <Text style={[textStyle, styles.deliveryLabel]}>Delivered to</Text>
+
+                                <Text style={textStyle} className="text-sm">{address.line1}</Text>
+                                {address.line2 &&
+                                    <Text style={textStyle} className="text-sm">{address.line2}</Text>}
+                                <Text style={textStyle} className="text-sm">{address.town}</Text>
+                                <Text style={textStyle} className="text-sm">{address.postcode}</Text>
+                            </View>
+                        </View>
+                    )}
+
+                    <View style={[styles.divider, { backgroundColor: colors.border + '15' }]}/>
+
+                    {/* Action buttons */}
+                    {/*<View style={styles.actionsRow}>*/}
+                    {/*    <TouchableOpacity*/}
+                    {/*        onPress={() => {}}*/}
+                    {/*        style={[styles.actionBtn, { backgroundColor: colors.link + '12' }]}*/}
+                    {/*        activeOpacity={0.7}>*/}
+                    {/*        <Icon name="star-outline" type="material" size={18} color={colors.link}/>*/}
+                    {/*        <Text style={[styles.actionBtnText, { color: colors.link }]}>Review</Text>*/}
+                    {/*    </TouchableOpacity>*/}
+                    {/*    <TouchableOpacity*/}
+                    {/*        onPress={() => {}}*/}
+                    {/*        style={[styles.actionBtn, { backgroundColor: colors.link }]}*/}
+                    {/*        activeOpacity={0.7}>*/}
+                    {/*        <Icon name="refresh" type="material" size={18} color="#fff"/>*/}
+                    {/*        <Text style={[styles.actionBtnText, { color: '#fff' }]}>Reorder</Text>*/}
+                    {/*    </TouchableOpacity>*/}
+                    {/*</View>*/}
+                </View>
+            )}
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    container: {
+        borderBottomWidth: 1
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        padding: 16
+    },
+    iconWrap: {
+        width: 44,
+        height: 44,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center'
+    },
+    headerContent: {
+        flex: 1
+    },
+    headerTopRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center'
+    },
+    orderTitle: {
+        fontSize: 15,
+        fontWeight: '700'
+    },
+    orderPrice: {
+        fontSize: 15,
+        fontWeight: '700'
+    },
+    orderDate: {
+        fontSize: 12,
+        opacity: 0.5,
+        marginTop: 2
+    },
+
+    expandedContent: {
+        paddingHorizontal: 16,
+        paddingBottom: 16
+    },
+    divider: {
+        height: 1,
+        marginVertical: 4
+    },
+    itemsList: {
+        paddingVertical: 8,
+        gap: 6
+    },
+    itemRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10
+    },
+    qtyBadge: {
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: 6
+    },
+    qtyText: {
+        fontWeight: 'bold',
+        fontSize: 12
+    },
+    itemName: {
+        flex: 1,
+        fontSize: 14,
+        fontWeight: '500'
+    },
+    itemPrice: {
+        fontSize: 13,
+        fontWeight: '600',
+        opacity: 0.7
+    },
+
+    deliveryInfo: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        padding: 12,
+        borderRadius: 12,
+        marginVertical: 8
+    },
+    deliveryLabel: {
+        fontSize: 11,
+        opacity: 0.5
+    },
+    deliveryAddress: {
+        fontSize: 13,
+        fontWeight: '600'
+    },
+
+    actionsRow: {
+        flexDirection: 'row',
+        gap: 10,
+        marginTop: 8
+    },
+    actionBtn: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+        paddingVertical: 12,
+        borderRadius: 12
+    },
+    actionBtnText: {
+        fontSize: 14,
+        fontWeight: '700'
+    }
+})

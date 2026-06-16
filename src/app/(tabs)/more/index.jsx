@@ -1,131 +1,132 @@
+import Header from '@/src/components/Header'
+import { MenuRow, SectionLabel } from '@/src/components/settings/MenuRow'
+import { info } from '@/src/constants'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { Icon, ListItem } from '@rneui/themed'
+import { Icon } from '@rneui/themed'
 
 import { useRouter } from 'expo-router'
-import { useColorScheme } from 'nativewind'
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
-import Header from '../../../components/Header'
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
+
+const pkg = require('@/package.json')
+
+
+// ── Section label ──────────────────────────────────────────────────────────
+
 
 export default function MoreScreen() {
 
     const navigation = useRouter()
-    const { colors, textStyle, backgroundStyle } = useTheme()
+    const { colors, textStyle, backgroundStyle, shadowStyle } = useTheme()
 
     return (
         <View style={backgroundStyle} className="flex-1">
             <Header title="More" showAccount={true}/>
 
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false}
+                        contentContainerStyle={{ paddingBottom: 40 }}>
 
-                <View className="border-y border-gray-500 mt-4">
-
-                    <ListItem onPress={() => navigation.navigate('/more/account')}
-                              bottomDivider
-                              Component={TouchableOpacity}
-                              containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                        <Icon name="person" size={30} color={colors.text}/>
-                        <ListItem.Content>
-                            <ListItem.Title style={textStyle}>Account</ListItem.Title>
-                        </ListItem.Content>
-
-                        <ListItem.Chevron color={colors.text}/>
-                    </ListItem>
-
-                    <ListItem onPress={() => navigation.push('/more/settings')}
-                              bottomDivider
-                              Component={TouchableOpacity}
-                              containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                        <Icon name="settings" size={30} color={colors.text}/>
-                        <ListItem.Content>
-                            <ListItem.Title style={textStyle}>Settings</ListItem.Title>
-                        </ListItem.Content>
-
-                        <ListItem.Chevron color={colors.text}/>
-                    </ListItem>
+                {/* ── Account & Settings ── */}
+                <View>
+                    <SectionLabel label="SETTINGS" colors={colors}/>
+                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                        <MenuRow icon="person-outline"
+                                 label="Account"
+                                 subtitle="Manage your profile & details"
+                                 onPress={() => navigation.navigate('/more/account')}
+                                 colors={colors}
+                                 textStyle={textStyle}/>
+                        <MenuRow icon="settings"
+                                 label="App Settings"
+                                 subtitle="Theme, notifications & more"
+                                 onPress={() => navigation.push('/more/settings')}
+                                 colors={colors}
+                                 textStyle={textStyle}/>
+                    </View>
                 </View>
 
-                <View className="border-y border-gray-500 mt-4">
-
-                    <ListItem onPress={() => navigation.navigate('/more/order-history')}
-                              bottomDivider
-                              Component={TouchableOpacity}
-                              containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                        <Icon name="history" size={30} color={colors.text}/>
-                        <ListItem.Content>
-                            <ListItem.Title style={textStyle}>Order History</ListItem.Title>
-                        </ListItem.Content>
-
-                        <ListItem.Chevron color={colors.text}/>
-                    </ListItem>
-                    <ListItem onPress={() => navigation.navigate('/offers')}
-                              Component={TouchableOpacity}
-                              containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                        <Icon name="emoji-events" size={30} color={colors.text}/>
-                        <ListItem.Content>
-                            <ListItem.Title style={textStyle}>Rewards Program</ListItem.Title>
-                        </ListItem.Content>
-
-                        <ListItem.Chevron color={colors.text}/>
-                    </ListItem>
+                {/* ── Orders & Rewards ── */}
+                <View>
+                    <SectionLabel label="ORDERS & REWARDS" colors={colors}/>
+                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                        <MenuRow icon="history"
+                                 label="Order History"
+                                 subtitle="View & reorder past meals"
+                                 onPress={() => navigation.navigate('/more/order-history')}
+                                 colors={colors}
+                                 textStyle={textStyle}/>
+                        <MenuRow icon="emoji-events"
+                                 label="Rewards Program"
+                                 subtitle="Earn points on every order"
+                                 onPress={() => navigation.navigate('/offers')}
+                                 colors={colors}
+                                 textStyle={textStyle}/>
+                    </View>
                 </View>
 
-                <View className="border-y border-gray-500 mt-4">
-
-                    <ListItem onPress={() => {}}
-                              bottomDivider
-                              Component={TouchableOpacity}
-                              containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                        <Icon name="star" size={30} color={colors.text}/>
-                        <ListItem.Content>
-                            <ListItem.Title style={textStyle}>Rate Us!</ListItem.Title>
-                        </ListItem.Content>
-
-                        <ListItem.Chevron color={colors.text}
-                                          name="open-in-new"
-                                          type="material"/>
-                    </ListItem>
-                    <ListItem onPress={() => {}}
-                              bottomDivider
-                              Component={TouchableOpacity}
-                              containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                        <Icon name="rate-review" size={30} color={colors.text}/>
-                        <ListItem.Content>
-                            <ListItem.Title style={textStyle}>Leave Feedback</ListItem.Title>
-                        </ListItem.Content>
-
-                        <ListItem.Chevron color={colors.text}/>
-                    </ListItem>
-                    <ListItem onPress={() => {}}
-                              bottomDivider
-                              Component={TouchableOpacity}
-                              containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                        <Icon name="policy" size={30} color={colors.text}/>
-                        <ListItem.Content>
-                            <ListItem.Title style={textStyle}>Privacy Policy</ListItem.Title>
-                        </ListItem.Content>
-
-                        <ListItem.Chevron color={colors.text}
-                                          type="material"
-                                          name="open-in-new"/>
-                    </ListItem>
-                    <ListItem onPress={() => {}}
-                              Component={TouchableOpacity}
-                              containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                        <Icon name="gavel" size={30} color={colors.text}/>
-                        <ListItem.Content>
-                            <ListItem.Title style={textStyle}>Terms & Conditions</ListItem.Title>
-                        </ListItem.Content>
-
-                        <ListItem.Chevron name="open-in-new"
-                                          type="material"
-                                          color={colors.text}/>
-                    </ListItem>
+                {/* ── About & Legal ── */}
+                <View>
+                    <SectionLabel label="ABOUT & LEGAL" colors={colors}/>
+                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                        <MenuRow icon="star-outline"
+                                 label="Rate Us"
+                                 subtitle="Love Indian Valley? Let us know!"
+                                 onPress={() => {Linking.openURL(info.reviewLink)}}
+                                 colors={colors}
+                                 textStyle={textStyle}
+                                 trailing={<Icon name="open-in-new" type="material" size={18} color={colors.border}/>}/>
+                        <MenuRow
+                            icon="rate-review"
+                            label="Leave Feedback"
+                            subtitle="Help us improve your experience"
+                            onPress={() => Linking.openURL(`mailto:${info.email}?subject=Feedback&body=Description`)}
+                            colors={colors}
+                            textStyle={textStyle}
+                        />
+                        <MenuRow
+                            icon="shield"
+                            iconType="feather"
+                            label="Privacy Policy"
+                            onPress={() => {Linking.openURL(info.privacyPolicy)}}
+                            colors={colors}
+                            textStyle={textStyle}
+                            trailing={<Icon name="open-in-new" type="material" size={18} color={colors.border}/>}
+                        />
+                        <MenuRow
+                            icon="file-text"
+                            iconType="feather"
+                            label="Terms & Conditions"
+                            onPress={() => {Linking.openURL(info.termsAndConditions)}}
+                            colors={colors}
+                            textStyle={textStyle}
+                            trailing={<Icon name="open-in-new" type="material" size={18} color={colors.border}/>}
+                        />
+                    </View>
                 </View>
-                <Text style={{ color: colors.defaultText }} className="m-1">App Version 0.01</Text>
 
+                {/* ── Version ── */}
+                <View>
+                    <Text style={[styles.versionText, { color: colors.defaultText }]}>
+                        {info.title} • v{pkg.version} • © {info.year}
+                    </Text>
+                </View>
 
-                <View className="w-full h-32"/>
             </ScrollView>
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    card: {
+        marginHorizontal: 16,
+        borderRadius: 20,
+        overflow: 'hidden'
+    },
+
+    // Version
+    versionText: {
+        fontSize: 12,
+        textAlign: 'center',
+        marginTop: 28,
+        opacity: 0.5
+    }
+})

@@ -1,32 +1,14 @@
-import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { useRouter } from 'expo-router'
 
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
 
 import { ActivityIndicator, Image, View } from 'react-native'
 
 
 export default function StartScreen() {
 
-    const { dark, backgroundStyle } = useTheme()
+    const { dark, backgroundStyle, colors } = useTheme()
 
-    const { userDataLoading } = useAuth()
-
-    const router = useRouter()
-
-
-    useEffect(() => {
-        const intervalId = setInterval( ()=> {
-            if (userDataLoading === false) {
-                clearInterval(intervalId)
-                router.replace('/home')
-            }
-        },1000)
-        return () => clearInterval(intervalId)
-
-    }, [userDataLoading])
     return (
         <View style={backgroundStyle} className="flex-1 justify-center items-center">
             <StatusBar style="auto"/>
@@ -37,7 +19,7 @@ export default function StartScreen() {
                        resizeMode="contain"/>
             </View>
             <ActivityIndicator className="m-4"
-                               size="large"/>
+                               size="large" color={colors.text} />
 
         </View>
     )

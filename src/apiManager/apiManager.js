@@ -18,8 +18,8 @@ class ApiManager {
         return APIMethods.get(ENDPOINTS.SPECIFIC_ORDER(id));
     }
 
-    static newOrder = (customer_name, customer_id, items, total_price, is_delivery, is_asap, target_time, payment_method, delivery_address) => {
-        return APIMethods.post(ENDPOINTS.ORDERS(), {customer_name, customer_id, items, total_price, is_delivery, is_asap, target_time, payment_method, delivery_address});
+    static newOrder = (customer_name, customer_id, items, total_price, is_delivery, is_asap, target_time, payment_method, delivery_address, notes, points_redeemed, points_earned) => {
+        return APIMethods.post(ENDPOINTS.ORDERS(), {customer_name, customer_id, items, total_price, is_delivery, is_asap, target_time, payment_method, delivery_address, notes, points_redeemed, points_earned});
     }
 
     static updateOrderStatus = (id, data) => {
@@ -38,8 +38,12 @@ class ApiManager {
         return APIMethods.post(ENDPOINTS.ADDRESS(), {customer_id, ...address});
     }
 
+    static updateCustomerAddress = (address) => {
+        return APIMethods.patch(ENDPOINTS.ADDRESS(), address);
+    }
+
     static deleteAddress = (customer_id, address) => {
-        return APIMethods.post(ENDPOINTS.ADDRESS(), {customer_id, ...address});
+        return APIMethods.delete(ENDPOINTS.ADDRESS(), {customer_id, ...address});
     }
 
     static getPreviousOrders = (customer_id) => {
@@ -60,8 +64,8 @@ class ApiManager {
     static getStripeKeys = () => {
         return APIMethods.get(ENDPOINTS.STRIPE_KEYS());
     }
-    static loadCheckout = (stripe_id, items, delivery) => {
-        return APIMethods.post(ENDPOINTS.STRIPE_CHECKOUT(), {stripe_id, items, delivery});
+    static loadCheckout = (stripe_id, items, delivery, points_redeemed) => {
+        return APIMethods.post(ENDPOINTS.STRIPE_CHECKOUT(), {stripe_id, items, delivery, points_redeemed});
     }
 
     static newUserSignup = (user_id, email, firstName, lastName) => {
@@ -75,8 +79,16 @@ class ApiManager {
     static getPointsTransactions = (customer_id) => {
         return APIMethods.get(ENDPOINTS.POINTS(customer_id));
     }
-    // static events = () => {
-    //     return APIMethods.events();
-    // }
+
+    static validatePointsRedemption = (customer_id, points_redeemed) => {
+        return APIMethods.post(ENDPOINTS.VALIDATE_POINTS_REDEMPTION(), {customer_id, points_redeemed});
+    }
+    static events = (id) => {
+        return APIMethods.events(id);
+    }
+
+    static getNotifications = (customer_id) => {
+        return APIMethods.get(ENDPOINTS.NOTIFICATIONS(customer_id))
+    }
 }
 export default ApiManager;

@@ -3,7 +3,6 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 
 import { Icon } from '@rneui/themed'
 import { router } from 'expo-router'
-import React from 'react'
 import { Image, Linking, Text, TouchableOpacity, View } from 'react-native'
 
 

@@ -1,34 +1,35 @@
+import ApiManager from '@/src/apiManager/apiManager'
+import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import {
-    selectIsASAP,
-    selectOrderTotal,
-    selectOrderType,
-    selectDeliveryAddress,
-    selectOrderTime,
-    selectPaymentMethod
-} from '@/src/slices/orderDetailsSlice'
+import { selectCartItems } from '@/src/slices/cartSlice'
+import * as OrderDetails from '@/src/slices/orderDetailsSlice'
+
 import { useRouter } from 'expo-router'
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Image, Text, View } from 'react-native'
 
 import { useSelector } from 'react-redux'
-import ApiManager from '@/src/apiManager/apiManager'
-import { useAuth } from '@/src/contexts/AuthContexts'
-import { selectCartItems } from '@/src/slices/cartSlice'
 
 
 export default function OrderPreparingScreen() {
 
-    const { textStyle } = useTheme()
+    const { textStyle, backgroundStyle } = useTheme()
     const { user } = useAuth()
 
     const cartItems = useSelector(selectCartItems)
-    const orderTotal = useSelector(selectOrderTotal)
-    const orderType = useSelector(selectOrderType)
-    const orderASAP = useSelector(selectIsASAP)
-    const orderTime = useSelector(selectOrderTime)
-    const orderPaymentMethod = useSelector(selectPaymentMethod)
-    const orderAddress = useSelector(selectDeliveryAddress)
+    const orderTotal = useSelector(OrderDetails.selectOrderTotal)
+    const orderType = useSelector(OrderDetails.selectOrderType)
+    const orderASAP = useSelector(OrderDetails.selectIsASAP)
+    const orderTime = useSelector(OrderDetails.selectOrderTime)
+    const orderPaymentMethod = useSelector(OrderDetails.selectPaymentMethod)
+    const orderAddress = useSelector(OrderDetails.selectDeliveryAddress)
+    const orderNotes = useSelector(OrderDetails.selectOrderNotes)
+    const deliveryNotes = useSelector(OrderDetails.selectDeliveryNotes)
+    const pointsRedeemed = useSelector(OrderDetails.selectPointsRedeemed)
+    const pointsEarned = useSelector(OrderDetails.selectPointsEarned)
+    const deliveryFee = useSelector(OrderDetails.selectDeliveryFee)
+    const serviceFee = useSelector(OrderDetails.selectServiceFee)
+    const discounts = useSelector(OrderDetails.selectDiscounts)
 
     const navigation = useRouter()
     useEffect(() => {
@@ -45,7 +46,7 @@ export default function OrderPreparingScreen() {
             if (listIndex !== -1) {
                 group[listIndex].quantity += 1
             } else {
-                group.push({ 'name': item.name, 'quantity': 1, 'price': item.price })
+                group.push({ name: item.name, quantity: 1, price: item.price })
             }
             return group
         }, [])
@@ -54,6 +55,9 @@ export default function OrderPreparingScreen() {
 
         async function postOrderToServer() {
             const delivery = orderType === 'Delivery'
+            let notes = orderNotes? orderNotes.trim() : ''
+            notes = deliveryNotes? (notes.length > 0? notes + '\n\n' + deliveryNotes : deliveryNotes) : notes
+
             const res = await ApiManager.newOrder(
                 `${user.first_names} ${user.last_name}`,
                 user.customer_id,
@@ -63,25 +67,34 @@ export default function OrderPreparingScreen() {
                 orderASAP,
                 orderTime,
                 orderPaymentMethod,
-                delivery? orderAddress : null
+                delivery? orderAddress : null,
+                notes.length > 0? notes : null,
+                pointsRedeemed,
+                pointsEarned,
+
             )
             console.log('res', res)
+
+            navigation.dismiss()
             if (res?.success) {
-                navigation.dismiss()
-                navigation.push('/order/order-confirmation')
+                navigation.navigate('/(tabs)/order/order-confirmation')
             } else {
                 console.log('error: ', res?.error)
-                navigation.dismiss()
-                navigation.push('/order/order-error')
+                navigation.navigate('//(tabs)/order/order-error')
             }
         }
 
         postOrderToServer()
-    })
+    }, [])
+
     return (
-        <View className="flex-1 bg-white justify-center items-center">
-            <Image source={require('@/assets/images/chef.gif')} className="w-80 h-80"/>
+        <View style={backgroundStyle} className="flex-1 justify-center items-center">
+
+            <View className="m-2 aspect-square rounded-3xl overflow-hidden items-center justify-center">
+                <Image source={require('@/assets/images/chef.gif')} className="w-64 h-64"/>
+            </View>
             <Text style={textStyle} className="font-bold text-lg">Placing your order...</Text>
+
         </View>
     )
 }

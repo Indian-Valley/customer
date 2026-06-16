@@ -11,46 +11,6 @@ export const URLs = {
     termsAndConditions: 'https://fooddeliveryapp.com/terms-and-conditions',
 }
 
-export const featured = [
-    {
-        id: 1,
-        title: "Featured Dishes",
-        category: "Traditional Dishes",
-        description: "Our most ordered items.",
-        items: [
-            {
-                id: 1,
-                name: "Chicken Tikka Masala",
-                description: "Diced marinated chicken in a sweet masala sauce.",
-                price: 9.99,
-                image: require('../../assets/images/dishes/curry.jpeg'),
-                navTo: 'menu'
-            }, {
-                id: 2,
-                name: "Valley Special Biryani",
-                description: "Chicken tikka, mushrooms, and prawn mixed in a biryani.",
-                price: 9.99,
-                image: require('../../assets/images/dishes/biryani.jpg'),
-                navTo: 'menu'
-            },{
-                id: 3,
-                name: "Lamb Samosas",
-                description: "A portion of 2 samosas filled with minced meat, peas, and potatoes",
-                price: 9.99,
-                image: require('../../assets/images/dishes/somosa.jpeg'),
-                navTo: 'menu'
-            },{
-                id: 4,
-                name: "Valley Special Naan",
-                description: "A naan bread stuffed with minced meat, and covered in diced chillis and garlic",
-                price: 9.99,
-                image: require('../../assets/images/dishes/naan.jpeg'),
-                navTo: 'menu'
-            },
-        ]
-    }
-]
-
 export const info = {
     location: {
         address: {
@@ -62,5 +22,21 @@ export const info = {
         lat: 51.4048267,
         lng: 0.1052765
     },
+    year: 2026,
     phone: "020 8300 9099",
+    phone2: "020 8300 8088",
+    title: "Indian Valley",
+    description: "Indian Cuisine in the heart of Orpington, with an unrivaled range of flavorful, authentic, and imaginative dishes.",
+    openingHoursDescription: "Open Every Day: 5pm - 10:30pm",
+    website: 'https://www.indianvalley.co.uk',
+    email: "indianvalleyorpington@gmail.com",
+    mapsLink: "https://maps.app.goo.gl/68qeKajTyyPKs5Fw9",
+    facebookLink: "https://www.facebook.com/IndianValleyOrpington/?locale=en_GB",
+    reviewLink: 'https://www.google.com/search?client=firefox-b-d&hs=Sozp&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOd1s2ZdQuk4bQJvgv8Z5I1Qg-5UTLQT0WzQc9R-DUUt1a9vulztvgvowtN9H_ZBSioMki_fP-gL4ziyn-4QGx3Rwoeb23WwhXA4bnbbYxUzWwZob0iEEPvXc5v5jRpnQQOu40Vs%3D&q=INDIAN+VALLEY+RESTAURANT+AND+TAKEAWAY+Reviews&sa=X#',
+    googleReviews: "https://www.google.com/search?client=firefox-b-d&hs=U5JV&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOd1s2ZdQuk4bQJvgv8Z5I1Qg-5UTLQT0WzQc9R-DUUt1a9vulztvgvowtN9H_ZBSioMki_fP-gL4ziyn-4QGx3Rwoeb23WwhXA4bnbbYxUzWwZob0iEEPvXc5v5jRpnQQOu40Vs%3D&q=INDIAN+VALLEY+RESTAURANT+AND+TAKEAWAY+Reviews&sa=X",
+
+    privacyPolicy: 'https://indianvalley.app/privacy.html',
+    termsAndConditions: 'https://indianvalley.app/terms.html',
+
+
 }

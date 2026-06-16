@@ -1,6 +1,7 @@
 import TabBar from '@/src/components/TabBar/TabBar'
 import { selectCartItems } from '@/src/slices/cartSlice'
 import { selectOrderType } from '@/src/slices/orderDetailsSlice'
+
 import FontAwesome from '@expo/vector-icons/FontAwesome'
 import { Icon } from '@rneui/themed'
 import { Tabs, useRouter } from 'expo-router'

@@ -26,15 +26,16 @@ export default function DishRow({ item }) {
         <View style={{ backgroundColor: colors.card }}
               className="flex-row items-center p-2 rounded-3xl mt-1 mx-2 justify-between">
 
-            <View className='absolute w-20 bg-red-500'></View>
-            <View className="px-2 w-3/5 flex-row items-center">
+            <View className="px-2 w-1/2 flex-row items-center">
                 <Text style={textStyle} className="mr-1">{item.name}</Text>
-                {item.description? <TouchableOpacity onPress={() => setOverlay(true)}>
-                    <Icon name="info" size={20} color={colors.text}/>
-                </TouchableOpacity> : null}
+                {item.description? (
+                    <TouchableOpacity onPress={() => setOverlay(true)}>
+                        <Icon name="info" size={20} color={colors.text}/>
+                    </TouchableOpacity>
+                ) : null}
             </View>
 
-            <View className="flex-row justify-between pl-2 items-center">
+            <View className="flex-row w-1/2 justify-end pl-2 items-center">
                 <Text style={textStyle} className="text-md px-2 font-bold">{`£${item.price.toFixed(2)}`}</Text>
 
                 <View className="flex-row items-center">
@@ -81,5 +82,5 @@ export default function DishRow({ item }) {
 
                 : null}
         </View>
-        )
+    )
 }

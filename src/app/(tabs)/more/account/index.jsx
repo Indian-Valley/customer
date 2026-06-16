@@ -1,21 +1,19 @@
+import ApiManager from '@/src/apiManager/apiManager'
+import Header from '@/src/components/Header'
+import { MenuRow, SectionLabel } from '@/src/components/settings/MenuRow'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { supabase } from '@/src/lib/supabase'
-import { Icon, ListItem } from '@rneui/themed'
 
 import { useRouter } from 'expo-router'
-import { useColorScheme } from 'nativewind'
-import React, { useState } from 'react'
+import { useState } from 'react'
 
-import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native'
-import ApiManager from '../../../../apiManager/apiManager'
-import Header from '../../../../components/Header'
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native'
 
 export default function AccountScreen() {
 
     const navigation = useRouter()
-    const { colors, shadowStyle, textStyle, backgroundStyle } = useTheme()
-    const { colorScheme, setColorScheme } = useColorScheme()
+    const { colors, textStyle, backgroundStyle, shadowStyle } = useTheme()
 
     const { user, userDataLoading } = useAuth()
 
@@ -34,11 +32,14 @@ export default function AccountScreen() {
         ])
     }
 
-    const handleLogout = () => {
-        const { error } = supabase.auth.signOut()
+    const handleLogout = async () => {
+        setLoading(true)
+        const { error } = await supabase.auth.signOut()
         if (error) {
             Alert.alert('Logout', 'Error signing out')
         }
+        setLoading(false)
+
     }
 
     const onDelete = async () => {
@@ -78,77 +79,70 @@ export default function AccountScreen() {
                                        size="large"/>
                 </View>
             ) : (
-                <ScrollView showsVerticalScrollIndicator={false}>
+                 <ScrollView showsVerticalScrollIndicator={false}>
+                     {/* ── Your Details ── */}
+                     <View>
+                         <SectionLabel label="YOUR DETAILS" colors={colors}/>
+                         <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                             <MenuRow icon="person"
+                                      label="Edit Personal Details"
+                                      subtitle="View & edit your account name, mobile, and email"
+                                      onPress={() => navigation.navigate('/(tabs)/more/account/edit-data')}
+                                      colors={colors}
+                                      textStyle={textStyle}/>
+                             <MenuRow icon="lock"
+                                      label="Change Password"
+                                      subtitle="Change the password you use to login"
+                                      onPress={() => navigation.navigate('/(tabs)/more/account/change-password')}
+                                      colors={colors}
+                                      textStyle={textStyle}/>
+                             <MenuRow icon="home"
+                                      label="Delivery Address"
+                                      subtitle="View, edit & add delivery addresses"
+                                      onPress={() => navigation.navigate('/(tabs)/more/account/delivery-address')}
+                                      colors={colors}
+                                      textStyle={textStyle}/>
+                         </View>
+                     </View>
 
-                    <View className="border-y border-gray-500 mt-4">
+                     {/* ── Account Actions ── */}
+                     <View>
+                         <SectionLabel label="ACCOUNT ACTIONS" colors={colors}/>
+                         <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                             <MenuRow icon="logout"
+                                      label="Logout"
+                                      subtitle=""
+                                      onPress={onLogout}
+                                      colors={{
+                                          defaultText: colors.defaultText,
+                                          border: colors.border,
+                                          link: colors.help
+                                      }}
+                                      textStyle={textStyle}/>
+                             <MenuRow icon="delete"
+                                      label="Delete Account"
+                                      subtitle="This will log you out of the app and delete your account"
+                                      onPress={onDelete}
+                                      colors={{
+                                          defaultText: colors.defaultText,
+                                          border: colors.border,
+                                          link: colors.danger
+                                      }}
+                                      textStyle={textStyle}/>
+                         </View>
+                     </View>
 
-                        <ListItem onPress={() => navigation.navigate('/more/account/edit-data')}
-                                  bottomDivider
-                                  Component={TouchableOpacity}
-                                  containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                            <Icon name="person" size={30} color={colors.text}/>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Edit Personal Details</ListItem.Title>
-                            </ListItem.Content>
-
-                            <Icon name="edit" size={30} color={colors.text}/>
-                            <ListItem.Chevron color={colors.text}/>
-                        </ListItem>
-
-                        <ListItem onPress={() => navigation.push('/more/account/change-password')}
-                                  bottomDivider
-                                  Component={TouchableOpacity}
-                                  containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                            <Icon name="lock" size={30} color={colors.text}/>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Change Password</ListItem.Title>
-                            </ListItem.Content>
-
-                            <ListItem.Chevron color={colors.text}/>
-                        </ListItem>
-
-                        <ListItem onPress={() => navigation.push('/more/account/delivery-address')}
-                                  bottomDivider
-                                  Component={TouchableOpacity}
-                                  containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                            <Icon name="location-city" size={30} color={colors.text}/>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Delivery Address</ListItem.Title>
-                            </ListItem.Content>
-
-                            <ListItem.Chevron color={colors.text}/>
-                        </ListItem>
-                    </View>
-                    <View className="border-y border-gray-500 mt-4">
-
-                        <ListItem onPress={onLogout}
-                                  bottomDivider
-                                  Component={TouchableOpacity}
-                                  containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                            <Icon name="logout" size={30} color={colors.text}/>
-                            <ListItem.Content>
-                                <ListItem.Title style={textStyle}>Logout</ListItem.Title>
-                            </ListItem.Content>
-                        </ListItem>
-                    </View>
-                    <View className="border-y border-gray-500 mt-4">
-
-                        <ListItem onPress={onDelete}
-                                  Component={TouchableOpacity}
-                                  containerStyle={{ backgroundColor: colors.card, padding: 16 }}>
-                            <Icon name="delete" size={30} color={colors.danger}/>
-                            <ListItem.Content>
-                                <ListItem.Title style={{ color: colors.danger, fontWeight: 'bold' }}>Delete
-                                    Account</ListItem.Title>
-                            </ListItem.Content>
-
-                        </ListItem>
-
-                    </View>
-
-                    <View className="w-full h-32"/>
-                </ScrollView>
-            )}
+                     <View className="w-full h-32"/>
+                 </ScrollView>
+             )}
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    card: {
+        marginHorizontal: 16,
+        borderRadius: 20,
+        overflow: 'hidden'
+    }
+})

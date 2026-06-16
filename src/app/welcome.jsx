@@ -1,9 +1,10 @@
+import LoadingButton from '@/src/components/LoadingButton'
+import { info } from '@/src/constants'
 import { useTheme } from '@/src/contexts/ThemeContext'
+
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import React from 'react'
-import { Dimensions, Image, Pressable, SafeAreaView, Text, View } from 'react-native'
-import LoadingButton from '../components/LoadingButton'
+import { Dimensions, Image, Pressable, Text, View } from 'react-native'
 
 
 export default function WelcomeScreen() {
@@ -38,11 +39,8 @@ export default function WelcomeScreen() {
 
             <View className="h-2/5 flex-col justify-between mt-auto">
                 <View className="my-auto">
-                    <Text style={textStyle} className="text-center mt-3 font-extrabold text-3xl">Indian Valley</Text>
-                    <Text style={textStyle} className="text-center w-3/4 mt-3 mx-auto ">Indian Cuisine in the heart of
-                        Orpington,
-                        with an unrivaled range of authentic, and imaginative, flavourful dishes.
-                    </Text>
+                    <Text style={textStyle} className="text-center mt-3 font-extrabold text-3xl">{info.title}</Text>
+                    <Text style={textStyle} className="text-center w-3/4 mt-3 mx-auto">{info.description}</Text>
                 </View>
 
                 <LoadingButton buttonStyle="mx-10"

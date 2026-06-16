@@ -7,11 +7,16 @@
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "com.nexacommerceapps.indianvalley",
+    "jsEngine": "hermes",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.nexacommerceapps.indianvalley",
-      "buildNumber": "1.0"
+      "buildNumber": "1.0",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Scan payment cards for faster checkout"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -42,7 +47,20 @@
           "imageWidth": 256
         }
       ],
-      "expo-font"
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.684128219634-ibsb3m875507fn9ejcnm87q30jh8r5tq"
+        }
+      ],
+      "expo-font",
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.nexacommerce.indianvalley",
+          "enableGooglePay": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,6 +1,6 @@
-// import EventSource from "react-native-sse";
+import EventSource from "react-native-sse"
 
-import ENDPOINTS from "./EndPoints";
+import ENDPOINTS from "@/src/apiManager/EndPoints"
 
 const BASE_URL = 'https://indian-valley-server.onrender.com'
 // const BASE_URL = 'http://localhost:3000'
@@ -46,16 +46,16 @@ class APIMethods {
         return this.apiRequest('DELETE', url, data);
     }
 
-    // static events() {
-    //     return new EventSource(BASE_URL + ENDPOINTS.EVENTS(), {
-    //         headers: {
-    //             "Content-Type": "text/event-stream",
-    //             // Authorization: `Bearer ${OPENAI_KEY}`,
-    //         },
-    //         method: "GET",
-    //         pollingInterval: 25000
-    //     });
-    // }
+    static events(id) {
+        return new EventSource(BASE_URL + ENDPOINTS.EVENTS(id), {
+            headers: {
+                "Content-Type": "text/event-stream",
+                // Authorization: `Bearer ${OPENAI_KEY}`,
+            },
+            method: "GET",
+            pollingInterval: 25000
+        });
+    }
 }
 
 export default APIMethods;

@@ -3,13 +3,14 @@ import { createContext, useContext, useEffect, useState } from 'react'
 
 
 const SettingsContext = createContext()
+
 const defaultSettings = {
     followSystemTheme: true,
     darkMode: false,
     notificationsEnabled: true,
     notificationsOrderStatus: true,
     notificationsOffers: true,
-    notificationsOther: true,
+    notificationsOther: true
 }
 
 export function SettingsProvider({ children }) {

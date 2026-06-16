@@ -1,14 +1,14 @@
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { numCartItems, selectCartTotal } from '@/src/slices/cartSlice'
 import FontAwesome from '@expo/vector-icons/FontAwesome'
 import { useRouter } from 'expo-router'
 import { Animated, Text, TouchableOpacity, useAnimatedValue, View } from 'react-native'
 import { useSelector } from 'react-redux'
-import { numCartItems, selectCartTotal } from '../../slices/cartSlice'
 
 
 export default function CartIcon() {
 
-    const { colors, textStyle, shadowStyle } = useTheme()
+    const { colors } = useTheme()
     const navigation = useRouter()
 
     const totalCartItems = useSelector(numCartItems)

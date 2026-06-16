@@ -5,7 +5,6 @@ import Header from '@/src/components/Header'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Divider, Icon } from '@rneui/themed'
-import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -43,8 +42,6 @@ export default function DeliveryAddressScreen() {
         const res = await ApiManager.getCustomerAddress(user.customer_id)
         setSavedAddresses(res.data)
 
-        console.log(savedAddresses)
-
         setLoading(false)
     }
 
@@ -81,7 +78,7 @@ export default function DeliveryAddressScreen() {
     const updateAddress = (address) => {
         console.log('updating address')
         setLoading(true)
-        // saveToDatabase(address)
+        saveToDatabase(address)
     }
 
     return (
@@ -112,6 +109,9 @@ export default function DeliveryAddressScreen() {
                                 savedAddresses.map((address, index) =>
                                     <AddressAccordion key={index}
                                                       address={address}
+                                                      refresh={loadAddresses}
+                                                      setLoading={setLoading}
+                                                      updateAddress={updateAddress}
                                                       defaultAddress={defaultAddress}
                                                       setDefaultAddress={setDefaultAddress}/>
                                 )
@@ -119,23 +119,33 @@ export default function DeliveryAddressScreen() {
 
                         </View>
                     </>) : (
-                        <View className="m-4">
-                            <Text style={textStyle} className="text-lg font-extrabold text-center">No Saved Addresses
-                                Found!</Text>
-                        </View>
-                    )}
+                         <View className="m-4">
+                             <Text style={textStyle} className="text-lg font-extrabold text-center">No Saved Addresses
+                                 Found!</Text>
+                             <TouchableOpacity style={{ backgroundColor: colors.link }}
+                                               className="p-1 m-4 rounded-full flex-row items-center justify-center"
+                                               onPress={() => setShowAddAddressModal(true)}>
+                                 <Icon name="add" color={colors.linkText} size={28}/>
+                                 <Text style={{ color: colors.linkText }} className="m-1 text-lg font-bold text-center">Add
+                                     Delivery Address</Text>
+                             </TouchableOpacity>
+                         </View>
+                     )}
 
 
                 </>)}
 
             </ScrollView>
 
+            {showAddAddressModal && (
+                <View style={{ opacity: 0.6 }} className="w-full h-full bg-black absolute top-0 left-0"/>
+            )}
+
             <Modal visible={showAddAddressModal}
                    animationType="slide"
                    transparent={true}>
-                <View style={{ opacity: 0.5 }} className="w-full h-full bg-black absolute top-0 left-0"/>
-
-                <View className="w-full h-full flex-col justify-end">
+                <View className="flex-1">
+                    <TouchableOpacity className="z-50 flex-1" onPress={() => { setShowAddAddressModal(false) }}/>
 
                     <View style={{ paddingBottom: insets.bottom, backgroundColor: colors.background }}
                           className="border rounded-t-3xl border-gray-500">

@@ -1,20 +1,28 @@
+import ApiManager from '@/src/apiManager/apiManager'
 import AddressForm from '@/src/components/address/AddressForm'
+import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Divider, Icon, ListItem } from '@rneui/themed'
 import { useState } from 'react'
 import { Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import ApiManager from '@/src/apiManager/apiManager'
 
-export default function AddressAccordion({ address, updateAddress, defaultAddress, setDefaultAddress }) {
+export default function AddressAccordion({
+                                             address,
+                                             setLoading,
+                                             refresh,
+                                             updateAddress,
+                                             defaultAddress,
+                                             setDefaultAddress
+                                         }) {
 
     const { colors, textStyle } = useTheme()
+    const { user } = useAuth()
+
     const insets = useSafeAreaInsets()
 
     const [showEditModal, setShowEditModal] = useState(false)
     const [expanded, setExpanded] = useState(false)
-
-    const [loading, setLoading] = useState(false)
 
     const saveAddress = (address) => {
         console.log('address to save', address)
@@ -35,17 +43,22 @@ export default function AddressAccordion({ address, updateAddress, defaultAddres
                     setLoading(true)
 
                     async function deleteAddress() {
-                        const res = await ApiManager.deleteAddress(address.id)
+                        const res = await ApiManager.deleteAddress(user.customer_id, address)
 
                         if (res.success) {
+                            refresh()
+                        } else {
+                            console.log('Error deleting address', address)
                         }
                     }
+
+                    deleteAddress()
                 }
             }
         ])
     }
     return (<>
-            <View className="my-2 rounded-2xl border-2 border-gray-400"
+            <View className="my-2 rounded-2xl"
                   style={{ backgroundColor: colors.card }}>
                 <ListItem.Accordion containerStyle={{ backgroundColor: 'none' }}
                                     isExpanded={expanded}
@@ -57,11 +70,13 @@ export default function AddressAccordion({ address, updateAddress, defaultAddres
                                     }
                                     content={<>
                                         {defaultAddress === address.id? (
-                                            <Icon name="check-circle" type='material' color={colors.text} size={30}/>
+                                            <Icon name="check-circle" type="material" color={colors.text} size={30}/>
                                         ) : null}
                                         <ListItem.Content>
                                             <ListItem.Title className="px-2" style={textStyle}>
-                                                {(!address.label || address.label === null || address.label === '')? `Address #${address.id}` : address.label}
+                                                {(!address.label || address.label === null || address.label === '')?
+                                                 `Address #${address.id}` :
+                                                 address.label}
                                             </ListItem.Title>
                                         </ListItem.Content>
 
@@ -70,7 +85,9 @@ export default function AddressAccordion({ address, updateAddress, defaultAddres
                                             <ListItem.Subtitle style={{
                                                 fontSize: '12',
                                                 color: colors.text
-                                            }}>{address.line2? `${address.line2}, ` : ''}{address.town}, {address.postcode}</ListItem.Subtitle>
+                                            }}>{address.line2?
+                                                `${address.line2}, ` :
+                                                ''}{address.town}, {address.postcode}</ListItem.Subtitle>
                                         </ListItem.Content>
                                     </>}>
                     <Divider inset={true} insetType="middle"/>

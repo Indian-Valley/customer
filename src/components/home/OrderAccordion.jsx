@@ -1,5 +1,5 @@
-import { useTheme } from '@/src/contexts/ThemeContext'
-import { formatDateFull } from '@/src/utils/formatter'
+import { useTheme } from 'src/contexts/ThemeContext'
+import { formatDateFull } from 'src/utils/formatter'
 import { Icon } from '@rneui/themed'
 import { useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'

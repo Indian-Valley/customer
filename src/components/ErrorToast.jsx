@@ -2,7 +2,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import { Icon } from '@rneui/themed'
 import { Text, View } from 'react-native'
 
-export function ErrorToast(props) {
+export function ErrorToast(props) { // text1, text2
     const { colors } = useTheme()
 
     return (

@@ -1,7 +1,7 @@
-import { useTheme } from '@/src/contexts/ThemeContext'
+import { useTheme } from 'src/contexts/ThemeContext'
 import { Badge } from '@rneui/themed'
 import { useEffect } from 'react'
-import { TouchableOpacity, View } from 'react-native'
+import { TouchableOpacity, View, Text } from 'react-native'
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
 export default function TabBarButton({
@@ -43,12 +43,15 @@ export default function TabBarButton({
             style={{ flex: 1 }}>
 
             <View className="items-center mx-2 rounded-3xl">
-                <Animated.View style={animatedIconStyle}>
+                {/*<Animated.View style={animatedIconStyle}>*/}
                     {tabBarIcon({ color: isFocused? colors.link : colors.text })}
-                </Animated.View>
+                {/*</Animated.View>*/}
 
-                <Animated.Text style={[{ color: isFocused? colors.link : colors.text }, animatedTextStyle]}
-                               className="text-center text-xs py-1">{label}</Animated.Text>
+                {/*<Animated.Text style={[{ color: isFocused? colors.link : colors.text }, animatedTextStyle]}*/}
+                {/*               className="text-center text-xs py-1">{label}</Animated.Text>*/}
+
+                <Text style={{ color: isFocused? colors.link : colors.text }}
+                               className="text-center text-xs py-1">{label}</Text>
 
                 {tabBarBadge? <Badge badgeStyle={tabBarBadgeStyle}
                                      value={tabBarBadge}

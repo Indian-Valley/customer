@@ -1,6 +1,6 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import Header from '@/src/components/Header'
-import MenuDivider from '@/src/components/MenuDivider'
+import Header from '../../../components/ui/Header/Header'
+import MenuDivider from '../../../components/order/MenuDivider'
 import { info } from '@/src/constants'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'

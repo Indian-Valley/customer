@@ -1,5 +1,5 @@
-import DishRow from '@/src/components/DishRow'
-import { useTheme } from '@/src/contexts/ThemeContext'
+import DishRow from 'src/components/order/DishRow'
+import { useTheme } from 'src/contexts/ThemeContext'
 import { Divider, Icon, Overlay } from '@rneui/themed'
 import { useState } from 'react'
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native'

@@ -1,5 +1,5 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import Header from '@/src/components/Header'
+import Header from '../../../components/ui/Header/Header'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Icon } from '@rneui/themed'
@@ -41,7 +41,7 @@ export default function PointsTransactionsScreen() {
 
     return (
         <View style={backgroundStyle} className="flex-1">
-            <Header title="Points Transactions" hasBack={true} useSafeArea={false}/>
+            <Header title="Points Transactions" hasBack={true} useSafeArea={true}/>
 
             {loading? (
                 <View className="flex-1 items-center">

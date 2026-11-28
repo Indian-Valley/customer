@@ -1,5 +1,5 @@
-import TabBarButton from '@/src/components/TabBar/TabBarButton'
-import { useTheme } from '@/src/contexts/ThemeContext'
+import TabBarButton from 'src/components/ui/TabBar/TabBarButton'
+import { useTheme } from 'src/contexts/ThemeContext'
 import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 

@@ -1,7 +1,7 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import Header from '@/src/components/Header'
-import Input from '@/src/components/Input'
-import LoadingButton from '@/src/components/LoadingButton'
+import Header from '../components/ui/Header/Header'
+import Input from '../components/ui/Input'
+import LoadingButton from '../components/ui/LoadingButton'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { supabase } from '@/src/lib/supabase'
@@ -17,11 +17,11 @@ function Condition({ text, met, showDefault }) {
 
     const defaultStyle = 'text-sm font-bold text-gray-400'
     const metStyle = 'text-sm font-bold '
-    const unmetStyle = 'text-sm font-bold text-red-700'
+    const unmetStyle = 'text-sm font-bold text-red-900'
 
     return (
         <View className="flex-row items-center gap-1 py-0.5 w-full">
-            <Icon name={met? 'check-circle-outline' : 'radio-button-unchecked'} type="material" size={20} color={col}/>
+            <Icon name={met? 'check-circle-outline' : 'radio-button-unchecked'} type="material" size={16} color={col}/>
             <Text style={{ color: col }}
                   className={showDefault? defaultStyle : (met? metStyle : unmetStyle)}>{text}</Text>
         </View>
@@ -30,7 +30,7 @@ function Condition({ text, met, showDefault }) {
 
 export default function SignUpScreen() {
 
-    const { colors, textStyle, shadowStyle, backgroundStyle } = useTheme()
+    const { colors, textStyle, boxShadowSmallStyle, backgroundStyle } = useTheme()
 
     const firstNameRef = useRef('')
     const lastNameRef = useRef('')
@@ -125,60 +125,52 @@ export default function SignUpScreen() {
         <View style={backgroundStyle} className="flex-1">
             <Header title="Sign Up" hasBack={true}/>
 
-            <ScrollView className="p-6">
-                <View>
-                    <Text style={textStyle} className="text-3xl font-extrabold">Let's</Text>
-                    <Text style={textStyle} className="text-3xl font-extrabold">Get Started</Text>
-                </View>
+            <ScrollView className="p-4">
 
-                <View className="pt-4">
-                    <Text style={textStyle} className="text-sm py-1">
-                        Please fill in your details to create an account.
-                    </Text>
-
-                    <Input icon={<Icon name="person" size={26} color={colors.text}/>}
-                           placeholder="Please enter your first name"
-                           onChangeText={val => firstNameRef.current = val}
-                           autoCapitalize="words"
-                           autoComplete="given-name" clearButtonMode="while-editing"/>
-                    <Input icon={<Icon name="person" size={26} color={colors.text}/>}
-                           placeholder="Please enter your last name"
-                           onChangeText={val => lastNameRef.current = val}
-                           autoCapitalize="words"
-                           autoComplete="family-name"/>
-
-                    <View className="mx-2 mt-4 p-2 rounded-3xl" style={{ backgroundColor: colors.card }}>
-                        <View className="flex-row w-full p-2 items-start">
-                            <View className="p-2 mt-2 rounded-lg" style={{ backgroundColor: colors.background + '88' }}>
-                                <Icon name="person" size={18} color={colors.text}/>
+                    <View className="mx-2 mt-4 p-4 rounded-3xl"
+                          style={[{ backgroundColor: colors.card }, boxShadowSmallStyle]}>
+                        <View className="flex-row w-full items-start">
+                            <View className="p-2 rounded-lg" style={{ backgroundColor: colors.background + 'aa' }}>
+                                <Icon name="passport" type='material-community' size={18} color={colors.text}/>
                             </View>
-                            <View className="px-2 pt-2 rounded-lg flex-1">
-                                <Text style={textStyle} className="font-bold opacity-80">Enter contact details</Text>
-                                <Text style={textStyle} className="text-xs opacity-60 w-full py-2">Please enter your
-                                    details below so that we can contact you about your order</Text>
+                            <View className="px-3 rounded-lg flex-1">
+                                <Text style={textStyle} className="font-bold opacity-80">Your Details</Text>
+                                <Text style={textStyle} className="text-xs opacity-60 w-full py-2">Please fill in the fields below so that we can contact you about your order</Text>
                             </View>
                         </View>
+
+                        <Input icon={<Icon name="account-circle" type='material' size={26} color={colors.text}/>}
+                               placeholder="First name"
+                               onChangeText={val => firstNameRef.current = val}
+                               autoCapitalize="words"
+                               autoComplete="given-name" clearButtonMode="while-editing"/>
+                        <Input icon={<Icon name="person" size={26} color={colors.text}/>}
+                               placeholder="Last name"
+                               onChangeText={val => lastNameRef.current = val}
+                               autoCapitalize="words"
+                               autoComplete="family-name"/>
                         <Input icon={<Icon name="mail" size={26} color={colors.text}/>}
-                               placeholder="Please enter your email"
+                               placeholder="Email"
                                onChangeText={val => emailRef.current = val}
                                keyboardType="email-address"
                                autoCapitalize="none"
                                autoComplete="email"/>
                         <Input icon={<Icon name="phone" size={26} color={colors.text}/>}
-                               placeholder="Please enter a mobile number"
+                               placeholder="Mobile number"
                                onChangeText={val => phoneRef.current = val}
                                keyboardType="number-pad"
                                autoComplete="tel"/>
-
                     </View>
-                    <View className="mx-2 mt-4 p-2 rounded-3xl" style={{ backgroundColor: colors.card }}>
+
+                    <View className="mx-2 mt-4 p-2 rounded-3xl"
+                          style={[{ backgroundColor: colors.card }, boxShadowSmallStyle]}>
                         <View className="flex-row w-full p-2 items-start">
                             <View className="p-2 mt-2 rounded-lg"
-                                  style={{ backgroundColor: colors.background + '88' }}>
+                                  style={{ backgroundColor: colors.background + 'aa' }}>
                                 <Icon name="lock" size={18} color={colors.text}/>
                             </View>
                             <View className="p-2 rounded-lg flex-1">
-                                <Text style={textStyle} className="font-bold opacity-80">Enter new password</Text>
+                                <Text style={textStyle} className="font-bold opacity-80">Password</Text>
                                 <Text style={textStyle} className="text-xs opacity-60 w-full py-2">Please enter your
                                     new password below, your password should meet the following conditions:</Text>
 
@@ -196,16 +188,15 @@ export default function SignUpScreen() {
                         </View>
 
                         <Input icon={<Icon name="password" size={26} color={colors.text}/>}
-                               placeholder="Please enter a password"
+                               placeholder="Password"
                                onChangeText={val => setNewPassword(val)}
                                autoCapitalize="none"
                                autoComplete="new-password"
                                textContentType={'newPassword'}
                                secureTextEntry={true} blurOnSubmit={false}/>
                     </View>
-                </View>
 
-                <View className="mt-16">
+                <View className="mt-6 mx-2">
                     <LoadingButton text="Sign Up"
                                    loading={isLoading}
                                    onPress={handleSignUp}/>

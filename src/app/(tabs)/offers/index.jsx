@@ -1,4 +1,4 @@
-import Header from '@/src/components/Header'
+import Header from '../../../components/ui/Header/Header'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Divider, Icon } from '@rneui/themed'
@@ -11,7 +11,7 @@ import { get } from '@/src/storage'
 
 export default function OffersScreen() {
 
-    const { backgroundStyle, textStyle, colors, shadowStyle } = useTheme()
+    const { backgroundStyle, textStyle, colors, boxShadowLargeStyle, insetShadowStyle } = useTheme()
 
     const { user } = useAuth()
 
@@ -36,23 +36,23 @@ export default function OffersScreen() {
 
     return (
         <View style={backgroundStyle} className="flex-1">
-            <Header title="Special Offers" showAccount={true}/>
+            <Header title="Special Offers"/>
             <ScrollView>
 
                 <View className="p-4">
 
-                    <Text style={textStyle} className="font-bold text-xl">Valley Rewards</Text>
-                    <Text style={textStyle} className="text-sm">Earn points when you order through our app!</Text>
+                    <Text style={textStyle} className="font-bold text-xl text-center">Valley Rewards</Text>
+                    <Text style={textStyle} className="text-sm text-center">Earn points when you order through our app!</Text>
                 </View>
                 <Divider inset={true} insetType="middle"/>
                 <View className="p-4">
 
-                    <View style={[shadowStyle, {
+                    <View style={[boxShadowLargeStyle, {
                         backgroundColor: colors.card,
                         borderColor: 'gold',
                         shadowColor: 'gold'
                     }]}
-                          className="p-4 mx-2 border-2 rounded-3xl">
+                          className="p-4 mx-2 border rounded-3xl">
                         <View className="flex-col items-center justify-center py-4">
                             <Text className="font-extrabold w-1/2 text-center"
                                   style={[textStyle, { fontSize: 100 }]}
@@ -76,7 +76,7 @@ export default function OffersScreen() {
 
                         <Divider inset={true} insetType="middle"/>
 
-                        <View className="flex-row justify-center items-center mt-4 py-2 rounded-xl" style={{backgroundColor: colors.link + '11'}}>
+                        <View className="flex-row justify-center items-center mt-4 py-2 rounded-xl" style={[{backgroundColor: colors.link + '11'}, boxShadowLargeStyle]}>
                             <TouchableOpacity className="flex-row items-center" onPress={() => {navigation.navigate('/offers/transactions')}}>
                                 <Text style={{ color: colors.link }} className="text-center font-bold mx-2">View Points
                                     Transactions</Text>
@@ -91,16 +91,18 @@ export default function OffersScreen() {
 
                 <View className="p-4">
 
-                    <Text style={textStyle} className="font-bold text-xl">Special Offers</Text>
-                    <Text style={textStyle} className="text-sm">Save money with our special offers!</Text>
+                    <Text style={textStyle} className="font-bold text-xl text-center">Special Offers</Text>
+                    <Text style={textStyle} className="text-sm text-center">Save money with our special offers!</Text>
 
                     <View className="p-4">
                         {offers.map((offer, index) => (
-                            <LinearGradient key={index} style={shadowStyle} className="w-full p-2 mb-4 rounded-3xl  flex-col justify-center" colors={[offer.startCol, offer.endCol]} start={{ x: 0, y: 0 }} end={{ x: 0.5, y: 1 }}>
+                            <LinearGradient key={index}
+                                            className="w-full p-2 mb-4 rounded-3xl  flex-col justify-center"
+                                            colors={[offer.startCol, offer.endCol]} start={{ x: 0, y: 0 }} end={{ x: 0.5, y: 1 }}>
                                 <View className="px-2 mb-2" >
                                     <Text className="font-extrabold text-3xl text-center text-white py-4 ">{offer.title}</Text>
                                 </View>
-                                <View className="rounded-2xl px-4" style={{backgroundColor: colors.card + '77'}}>
+                                <View className="rounded-2xl px-4" style={[{backgroundColor: colors.card + '88'}, insetShadowStyle]}>
                                     <Text style={textStyle} className="text-sm py-4">{offer.conditionText}</Text>
                                 </View>
                             </LinearGradient>

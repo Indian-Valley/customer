@@ -1,5 +1,5 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import Header from '@/src/components/Header'
+import Header from '../../../../components/ui/Header/Header'
 import { MenuRow, SectionLabel } from '@/src/components/settings/MenuRow'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
@@ -13,7 +13,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-na
 export default function AccountScreen() {
 
     const navigation = useRouter()
-    const { colors, textStyle, backgroundStyle, shadowStyle } = useTheme()
+    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
 
     const { user, userDataLoading } = useAuth()
 
@@ -83,7 +83,7 @@ export default function AccountScreen() {
                      {/* ── Your Details ── */}
                      <View>
                          <SectionLabel label="YOUR DETAILS" colors={colors}/>
-                         <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                         <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                              <MenuRow icon="person"
                                       label="Edit Personal Details"
                                       subtitle="View & edit your account name, mobile, and email"
@@ -108,7 +108,7 @@ export default function AccountScreen() {
                      {/* ── Account Actions ── */}
                      <View>
                          <SectionLabel label="ACCOUNT ACTIONS" colors={colors}/>
-                         <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                         <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                              <MenuRow icon="logout"
                                       label="Logout"
                                       subtitle=""

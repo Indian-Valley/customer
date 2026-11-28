@@ -1,6 +1,6 @@
-import Header from '@/src/components/Header'
-import Input from '@/src/components/Input'
-import LoadingButton from '@/src/components/LoadingButton'
+import Header from '../../../../components/ui/Header/Header'
+import Input from '@/src/components/ui/Input'
+import LoadingButton from '@/src/components/ui/LoadingButton'
 import LoadingScreen from '@/src/components/screen/LoadingScreen'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
@@ -33,7 +33,7 @@ export default function ChangePasswordScreen() {
     const navigation = useRouter()
     const { user, userDataLoading } = useAuth()
 
-    const { colors, textStyle, backgroundStyle } = useTheme()
+    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
 
     const [loading, setLoading] = useState(false)
 
@@ -88,12 +88,11 @@ export default function ChangePasswordScreen() {
 
     return (
         <View style={backgroundStyle} className="flex-1">
-            <Header title="Change Password" hasBack={true} useSafeArea={false} padding={4}/>
+            <Header title="Change Password" hasBack={true} useSafeArea={true} padding={4}/>
 
             <ScrollView showsVerticalScrollIndicator={false}>
 
-
-                <View className="mx-4 mt-4 p-2 rounded-3xl" style={{ backgroundColor: colors.card }}>
+                <View className="mx-4 mt-4 p-2 rounded-3xl" style={[{ backgroundColor: colors.card }, boxShadowStyle]}>
                     <View className="flex-row w-full p-2 items-start">
                         <View className="p-2 mt-2 rounded-lg" style={{ backgroundColor: colors.background + '88' }}>
                             <Icon name="lock" size={18} color={colors.text}/>

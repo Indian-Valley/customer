@@ -1,4 +1,4 @@
-import Header from '@/src/components/Header'
+import Header from '../../../components/ui/Header/Header'
 import { MenuRow, SectionLabel } from '@/src/components/settings/MenuRow'
 import { info } from '@/src/constants'
 import { useTheme } from '@/src/contexts/ThemeContext'
@@ -16,7 +16,7 @@ const pkg = require('@/package.json')
 export default function MoreScreen() {
 
     const navigation = useRouter()
-    const { colors, textStyle, backgroundStyle, shadowStyle } = useTheme()
+    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
 
     return (
         <View style={backgroundStyle} className="flex-1">
@@ -28,7 +28,7 @@ export default function MoreScreen() {
                 {/* ── Account & Settings ── */}
                 <View>
                     <SectionLabel label="SETTINGS" colors={colors}/>
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                         <MenuRow icon="person-outline"
                                  label="Account"
                                  subtitle="Manage your profile & details"
@@ -47,7 +47,7 @@ export default function MoreScreen() {
                 {/* ── Orders & Rewards ── */}
                 <View>
                     <SectionLabel label="ORDERS & REWARDS" colors={colors}/>
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                         <MenuRow icon="history"
                                  label="Order History"
                                  subtitle="View & reorder past meals"
@@ -66,7 +66,7 @@ export default function MoreScreen() {
                 {/* ── About & Legal ── */}
                 <View>
                     <SectionLabel label="ABOUT & LEGAL" colors={colors}/>
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                         <MenuRow icon="star-outline"
                                  label="Rate Us"
                                  subtitle="Love Indian Valley? Let us know!"

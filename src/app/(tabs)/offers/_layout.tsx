@@ -10,7 +10,7 @@ export default function OffersLayout() {
     return (
         <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" options={{ title: "Offers"}}/>
-            <Stack.Screen name="transactions" options={{ presentation: 'modal', title: "Points Transactions"}}/>
+            <Stack.Screen name="transactions" options={{ animation: 'slide_from_bottom', title: "Points Transactions"}}/>
 
         </Stack>
     );

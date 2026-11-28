@@ -1,8 +1,9 @@
-import TabBar from '@/src/components/TabBar/TabBar'
+import TabBar from '@/src/components/ui/TabBar/TabBar'
 import { selectCartItems } from '@/src/slices/cartSlice'
 import { selectOrderType } from '@/src/slices/orderDetailsSlice'
 
 import FontAwesome from '@expo/vector-icons/FontAwesome'
+import { MaterialIcons, Feather } from '@expo/vector-icons'
 import { Icon } from '@rneui/themed'
 import { Tabs, useRouter } from 'expo-router'
 import { useSelector } from 'react-redux'
@@ -43,7 +44,7 @@ export default function Layout() {
             <Tabs.Screen name="more"
                          options={{
                              title: 'Options',
-                             tabBarIcon: ({ color }) => <Icon name="more-horiz" size={24} color={color}/>
+                             tabBarIcon: ({ color }) => <Icon type='material' name="more-horiz" size={24} color={color}/>
                          }}
             />
         </Tabs>

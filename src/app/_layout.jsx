@@ -3,7 +3,7 @@ import LoadingScreen from '@/src/components/screen/LoadingScreen'
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContexts'
 import { SettingsProvider } from '@/src/contexts/SettingsContext'
 import { ThemeProvider } from '@/src/contexts/ThemeContext'
-import useAppFonts from '@/src/hooks/useAppFonts'
+// import useAppFonts from '@/src/hooks/useAppFonts'
 import useAuthListener from '@/src/hooks/useAuthListener'
 
 import useAppBootstrap from '@/src/hooks/useBootstrapApp'
@@ -29,11 +29,13 @@ export const unstable_settings = {
 export default function _layout() {
 
     const { ready, error, publishableKey } = useAppBootstrap(pkg)
+    // const fontsLoaded = useAppFonts()
 
-    console.log('ready:', ready, ', error:', error)
+    // console.log('server ready:', ready, ', error:', error, 'custom fonts:', fontsLoaded)
 
     if (error) return <ErrorScreen error={error}/>
     if (!ready) return <LoadingScreen/>
+    // if (!fontsLoaded) return <LoadingScreen loadingText='Loading Assets...' />
 
     return (
         <Provider store={store}>
@@ -57,7 +59,6 @@ function MainLayout() {
     const { user } = useAuth()
     const insets = useSafeAreaInsets()
 
-    useAppFonts()
     useAuthListener()
     useCustomerSSE(user)
 

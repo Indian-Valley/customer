@@ -1,4 +1,4 @@
-import { useTheme } from '@/src/contexts/ThemeContext'
+import { useTheme } from 'src/contexts/ThemeContext'
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native'
 
 

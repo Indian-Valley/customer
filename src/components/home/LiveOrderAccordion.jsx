@@ -1,4 +1,4 @@
-import { useTheme } from '@/src/contexts/ThemeContext'
+import { useTheme } from 'src/contexts/ThemeContext'
 import { Icon } from '@rneui/themed'
 import { useState } from 'react'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'

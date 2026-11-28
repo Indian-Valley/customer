@@ -1,8 +1,8 @@
-import ApiManager from '@/src/apiManager/apiManager'
-import AddressForm from '@/src/components/address/AddressForm'
-import { useAuth } from '@/src/contexts/AuthContexts'
-import { useTheme } from '@/src/contexts/ThemeContext'
-import * as OrderDetails from '@/src/slices/orderDetailsSlice'
+import ApiManager from 'src/apiManager/apiManager'
+import AddressForm from 'src/components/address/AddressForm'
+import { useAuth } from 'src/contexts/AuthContexts'
+import { useTheme } from 'src/contexts/ThemeContext'
+import * as OrderDetails from 'src/slices/orderDetailsSlice'
 
 import { Divider, Icon } from '@rneui/themed'
 import React, { useEffect, useState } from 'react'
@@ -52,6 +52,7 @@ export default function CheckoutDetailsForm({ addresses, loadAddresses, loading,
             setShowAddAddressModal(true)
         }
     }
+
     const saveToDatabase = async (address) => {
         console.log('saving address to database')
 
@@ -60,6 +61,7 @@ export default function CheckoutDetailsForm({ addresses, loadAddresses, loading,
             loadAddresses()
         } else {
             console.log('error: ', res.error)
+            Alert.alert('An error occurred', res.error)
         }
         setLoading(false)
     }

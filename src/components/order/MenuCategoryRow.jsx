@@ -1,8 +1,8 @@
-import DishRow from '@/src/components/DishRow'
-import { useTheme } from '@/src/contexts/ThemeContext'
+import DishRow from 'src/components/order/DishRow'
+import { useTheme } from 'src/contexts/ThemeContext'
 import { Icon } from '@rneui/themed'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import DishRowWithOptions from '@/src/components/DishRowWithOptions'
+import DishRowWithOptions from 'src/components/order/DishRowWithOptions'
 
 export default function MenuCategoryRow({ section, active, setActive }) {
 

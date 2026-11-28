@@ -2,21 +2,25 @@
   "expo": {
     "name": "Indian Valley",
     "slug": "indian-valley",
-    "version": "1.0",
+    "version": "1.01",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "com.nexacommerceapps.indianvalley",
     "jsEngine": "hermes",
     "newArchEnabled": true,
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.nexacommerceapps.indianvalley",
-      "buildNumber": "1.0",
+      "buildNumber": "1.01",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Scan payment cards for faster checkout"
-      }
+      },
+      "appleTeamId": "6WKP7HAT72"
     },
     "android": {
       "adaptiveIcon": {
@@ -43,22 +47,34 @@
             "image": "./assets/images/logos/logo-wide-dark.png",
             "resizeMode": "contain",
             "backgroundColor": "#000000"
-          },
-          "imageWidth": 256
+          }
         }
       ],
       [
-        "@react-native-google-signin/google-signin",
+        "expo-font",
         {
-          "iosUrlScheme": "com.googleusercontent.apps.684128219634-ibsb3m875507fn9ejcnm87q30jh8r5tq"
+          "fonts": [
+            "./assets/fonts/BebasNeue.otf",
+            "./assets/fonts/ShantellSans-Regular.ttf",
+            "./assets/fonts/ShantellSans-ExtraBold.ttf",
+            "./assets/fonts/Caligula.ttf"
+          ]
         }
       ],
-      "expo-font",
       [
         "@stripe/stripe-react-native",
         {
           "merchantIdentifier": "merchant.com.nexacommerce.indianvalley",
           "enableGooglePay": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36
+          }
         }
       ]
     ],

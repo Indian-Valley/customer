@@ -1,4 +1,4 @@
-import { useTheme } from '@/src/contexts/ThemeContext'
+import { useTheme } from 'src/contexts/ThemeContext'
 import { Icon } from '@rneui/themed'
 import { useRouter } from 'expo-router'
 import { TouchableOpacity } from 'react-native'
@@ -23,7 +23,7 @@ export default function BackButton({ backPress }) {
         <TouchableOpacity onPress={() => { onPress() }}
                           style={[{ backgroundColor: colors.link }, shadowStyle]}
                           className="z-10 m-4 w-10 h-10 rounded-full items-center justify-center">
-            <Icon name="chevron-left" type="feather" size={20} color={colors.linkText}/>
+            <Icon name="chevron-left" type="material" size={20} color={colors.linkText}/>
         </TouchableOpacity>
     )
 }

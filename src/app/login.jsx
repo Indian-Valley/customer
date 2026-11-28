@@ -1,6 +1,7 @@
-import Header from '@/src/components/Header'
-import Input from '@/src/components/Input'
-import LoadingButton from '@/src/components/LoadingButton'
+import ForgotPassword from '@/src/components/auth/ForgotPassword'
+import Header from '../components/ui/Header/Header'
+import Input from '../components/ui/Input'
+import LoadingButton from '../components/ui/LoadingButton'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { supabase } from '@/src/lib/supabase'
 import { Icon } from '@rneui/themed'
@@ -11,7 +12,7 @@ import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
 
 
 export default function LoginScreen() {
-    const { colors, textStyle, backgroundStyle } = useTheme()
+    const { colors, textStyle, backgroundStyle, insetShadowStyle, boxShadowSmallStyle } = useTheme()
 
     const emailRef = useRef('')
     const passwordRef = useRef('')
@@ -19,6 +20,8 @@ export default function LoginScreen() {
     const [isLoading, setIsLoading] = useState(false)
 
     const navigation = useRouter()
+
+    const [showModal, setShowModal] = useState(false)
 
     const handleLogin = async () => {
         let email = emailRef.current.trim()
@@ -34,11 +37,11 @@ export default function LoginScreen() {
             password: passwordRef.current
         })
 
-        setIsLoading(false)
 
         if (error) {
             Alert.alert('Login', error.message)
             console.log('Error', error)
+            setIsLoading(false)
 
         } else {
             console.log('Success', 'Logged in!')
@@ -50,11 +53,12 @@ export default function LoginScreen() {
             <Header title="Login" hasBack={true}/>
             <ScrollView className="p-6">
 
-                <View className="mx-2 mt-4 p-2 rounded-3xl" style={{ backgroundColor: colors.card }}>
+                <View className="mx-2 mt-4 p-2 rounded-3xl"
+                      style={[{ backgroundColor: colors.card }, boxShadowSmallStyle]}>
 
                     <View className="p-5">
-                        <Text style={textStyle} className="text-3xl font-extrabold">Hey,</Text>
                         <Text style={textStyle} className="text-3xl font-extrabold">Welcome back!</Text>
+
                         <Text style={textStyle} className="text-xs opacity-60 w-full pt-2">
                             Please enter your login details below to continue.
                         </Text>
@@ -74,8 +78,10 @@ export default function LoginScreen() {
                            autoComplete="password"
                            clearButtonMode="always"
                            secureTextEntry/>
-                    <Pressable style={({ pressed }) => [{ opacity: pressed? 0.5 : 1.0 }]}
-                               onPress={() => {}}>
+
+                    <Pressable className='pt-2'
+                               style={({ pressed }) => [{ opacity: pressed? 0.5 : 1.0 }]}
+                               onPress={() => setShowModal(true)}>
                         <Text style={{ color: colors.link }}
                               className="text-right font-semibold pr-4 pb-4 -m-1">
                             Forgot password?
@@ -103,6 +109,13 @@ export default function LoginScreen() {
                     </Pressable>
                 </View>
             </View>
+
+
+            {(isLoading) && (
+                <View style={{ opacity: 0.6 }} className="w-full h-full bg-black absolute z-50 top-0 left-0"/>
+            )}
+
+            <ForgotPassword showModal={showModal} setShowModal={setShowModal} />
         </View>
     )
 

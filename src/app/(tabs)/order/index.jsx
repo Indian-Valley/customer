@@ -1,12 +1,12 @@
-import DishRow from '@/src/components/DishRow'
-import DishRowWithOptions from '@/src/components/DishRowWithOptions'
-import MenuCategoryRow from '@/src/components/MenuCategoryRow'
-import MenuDivider from '@/src/components/MenuDivider'
-import MenuHeader from '@/src/components/MenuHeader'
 import CartIcon from '@/src/components/order/CartIcon'
+import DishRow from '@/src/components/order/DishRow'
+import DishRowWithOptions from '@/src/components/order/DishRowWithOptions'
+import MenuCategoryRow from '@/src/components/order/MenuCategoryRow'
+import MenuDivider from '@/src/components/order/MenuDivider'
+import MenuHeader from '@/src/components/order/MenuHeader'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { get } from '@/src/storage'
-import { Icon } from '@rneui/themed'
+import { Icon, Divider } from '@rneui/themed'
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, FlatList, Image, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -15,7 +15,7 @@ export default function OrdersScreen() {
 
     const insets = useSafeAreaInsets()
 
-    const { colors, textStyle, shadowStyle, backgroundStyle } = useTheme()
+    const { colors, textStyle, shadowStyle, boxShadowLargeStyle, backgroundStyle } = useTheme()
 
     const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState('')
@@ -119,7 +119,11 @@ export default function OrdersScreen() {
         if (category === 0) return
         setTimeout(() => {
             scrollRef.current.scrollToIndex({ animated: true, index: getTabValue(category) })
-        }, 100)
+        }, 250)
+    }
+
+    const menuCategoryRowSelected = (category) => {
+        setCategorySelected(category)
     }
 
     return (
@@ -199,13 +203,14 @@ export default function OrdersScreen() {
                                            <Text style={[textStyle, styles.menuTitle]}>
                                                Menu
                                            </Text>
+                                           <MenuDivider/>
 
 
                                            {/* Allergy notice card */}
                                            <View style={[
                                                styles.allergyCard,
                                                { backgroundColor: colors.card },
-                                               shadowStyle
+                                               boxShadowLargeStyle
                                            ]}>
                                                <View style={[styles.allergyIconWrap, { backgroundColor: '#e5a93b22' }]}>
                                                    <Icon name="warning" type="material" size={20} color="#e5a93b"/>
@@ -220,14 +225,14 @@ export default function OrdersScreen() {
                                                    </Text>
                                                </View>
                                            </View>
+                                           <Divider/>
 
-                                           <MenuDivider/>
                                        </View>
                                    </View>
                                }
                                renderItem={({ item }) => <MenuCategoryRow section={item}
                                                                           active={categorySelected === item.id}
-                                                                          setActive={(category) => scrollToCategory(category)}/>}
+                                                                          setActive={(category) => menuCategoryRowSelected(category)}/>}
                                ListFooterComponent={() =>
                                    <View style={{ backgroundColor: colors.background }} className="w-full h-72 "/>
                                }
@@ -275,12 +280,13 @@ const styles = StyleSheet.create({
     menuTitleWrap: {
         marginTop: -20,
         paddingHorizontal: 16,
-        paddingTop: 16,
+        paddingVertical: 16,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24
     },
     menuTitle: {
         fontSize: 32,
+        fontFamily: 'times',
         fontWeight: '800',
         textAlign: 'center',
         paddingVertical: 16,

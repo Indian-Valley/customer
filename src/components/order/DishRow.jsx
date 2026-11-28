@@ -1,9 +1,9 @@
-import { useTheme } from '@/src/contexts/ThemeContext'
+import { useTheme } from 'src/contexts/ThemeContext'
 import { Divider, Icon, Overlay } from '@rneui/themed'
 import { useState } from 'react'
 import { Text, TouchableOpacity, View } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
-import { addToCart, numCartItemsById, removeFromCart } from '../slices/cartSlice'
+import { addToCart, numCartItemsById, removeFromCart } from '../../slices/cartSlice'
 
 export default function DishRow({ item }) {
 

@@ -1,9 +1,9 @@
-import LoadingButton from '@/src/components/LoadingButton'
+import LoadingButton from '../ui/LoadingButton'
 import { useTheme } from '@/src/contexts/ThemeContext'
 
 import { ListItem } from '@rneui/themed'
 import { useState } from 'react'
-import { Alert, KeyboardAvoidingView, TouchableOpacity, View } from 'react-native'
+import { Alert, TouchableOpacity, View } from 'react-native'
 
 
 export default function AddressForm({ address, saveAddress }) {
@@ -43,7 +43,7 @@ export default function AddressForm({ address, saveAddress }) {
         })
     }
     return (
-        <KeyboardAvoidingView behavior='padding'>
+        <View>
             <View style={{ backgroundColor: colors.card }}
                   className="mt-4 border-y border-gray-500">
 
@@ -156,13 +156,13 @@ export default function AddressForm({ address, saveAddress }) {
 
             <View className="p-4">
 
-                <LoadingButton buttonStyle="m-4"
+                <LoadingButton buttonStyle="mx-4"
                                text="Save"
                                onPress={onPress}
                                loading={false}
                                active={true}/>
 
             </View>
-        </KeyboardAvoidingView>
+        </View>
     )
 }

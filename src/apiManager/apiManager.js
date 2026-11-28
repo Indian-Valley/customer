@@ -10,6 +10,7 @@ class ApiManager {
     static getCustomerDetails = (id) => {
         return APIMethods.get(ENDPOINTS.CUSTOMERS(id));
     }
+
     static updateCustomerDetails = (id, data) => {
         return APIMethods.patch(ENDPOINTS.CUSTOMERS(id), data);
     }

@@ -1,7 +1,4 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import CheckoutDetailsForm from '@/src/components/checkout/CheckoutDetailsForm'
-import Header from '@/src/components/Header'
-import LoadingButton from '@/src/components/LoadingButton'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { numCartItems, removeFromCart, selectCartItems, selectCartTotal } from '@/src/slices/cartSlice'
@@ -26,6 +23,9 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useDispatch, useSelector } from 'react-redux'
+import CheckoutDetailsForm from '../../../components/order/checkout/CheckoutDetailsForm'
+import Header from '../../../components/ui/Header/Header'
+import LoadingButton from '../../../components/ui/LoadingButton'
 
 
 export default function Checkout() {
@@ -33,7 +33,7 @@ export default function Checkout() {
     const [loading, setLoading] = useState(false)
 
     const insets = useSafeAreaInsets()
-    const { dark, colors, textStyle, shadowStyle, backgroundStyle } = useTheme()
+    const { dark, colors, textStyle, shadowStyle, backgroundStyle, insetShadowStyle, boxShadowLargeStyle } = useTheme()
     const navigation = useRouter()
 
     const [groupedItems, setGroupedItems] = useState([])
@@ -115,8 +115,11 @@ export default function Checkout() {
 
         let asapTime, timeStart
 
-        if (hours > CLOSING_TIME.getHours() || (hours === CLOSING_TIME.getHours() && minutes >= CLOSING_TIME.getMinutes())
-            || hours < OPENING_TIME.getHours() || (hours === OPENING_TIME.getHours() && minutes < OPENING_TIME.getMinutes())) {
+        if (hours > CLOSING_TIME.getHours() || (hours === CLOSING_TIME.getHours() && minutes >= CLOSING_TIME.getMinutes())) {
+            Alert.alert(`Hey ${user?.first_names || 'there'}`, `We are currently closed, but don't worry! You can place an order, and it will be delivered after we open at ${formatTime(OPENING_TIME)}`)
+            asapTime = new Date(OPENING_TIME.getHours() * 60 + OPENING_TIME.getMinutes())
+
+        } else if (hours < OPENING_TIME.getHours() || (hours === OPENING_TIME.getHours() && minutes < OPENING_TIME.getMinutes())) {
             Alert.alert(`Hey ${user?.first_names || 'there'}`, `We are currently closed, but don't worry! You can place an order, and it will be delivered after we open at ${formatTime(OPENING_TIME)}`)
             asapTime = new Date(60000 * Math.max(hours * 60 + Math.floor(minutes / 5 + 8) * 5, OPENING_TIME.getHours() * 60 + OPENING_TIME.getMinutes()))
 
@@ -125,13 +128,13 @@ export default function Checkout() {
         }
 
         timeStart = new Date(asapTime.getHours() * 3_600_000)
-        timeStart.setTime(timeStart.getTime() + (Math.floor(asapTime.getMinutes() / 30) + 1) * 1800000)
+        timeStart.setTime(timeStart.getTime() + (Math.floor(asapTime.getMinutes() / 30) + 1) * 900000)
 
         times.push({ label: `ASAP (approx. ${formatTime(asapTime)})`, value: formatTime(asapTime) })
 
         while (timeStart.getHours() < CLOSING_TIME.getHours() || (timeStart.getHours() === CLOSING_TIME.getHours() && timeStart.getMinutes() <= CLOSING_TIME.getMinutes())) {
             times.push({ label: formatTime(timeStart), value: formatTime(timeStart) })
-            timeStart.setTime(timeStart.getTime() + 1_800_000)
+            timeStart.setTime(timeStart.getTime() + 900_000)
         }
 
         setOrderTimes(times)
@@ -156,7 +159,7 @@ export default function Checkout() {
     }, [user?.customer_id])
 
     useEffect(() => {
-        const fieldsFilled = (orderPaymentMethod !== '' && orderType !== '' && orderTime !== '')
+        const fieldsFilled = (orderPaymentMethod !== '' && orderType !== '' && orderTime !== '' && orderTime !== 'UNSELECTED')
         setCanPlaceOrder(fieldsFilled)
     }, [orderPaymentMethod, orderType, orderTime])
 
@@ -323,7 +326,7 @@ export default function Checkout() {
                 <View className="pb-6">
 
                     {/* ── Order Details Card ── */}
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]}>
                         <View className="p-4 border-b" style={{ borderBottomColor: colors.border + '33' }}>
                             <View className="flex-row items-center gap-2 mb-1">
                                 <Icon name="tune" type="material" size={20} color={colors.link}/>
@@ -333,64 +336,66 @@ export default function Checkout() {
                                 for your order.</Text>
                         </View>
 
-                        <TouchableOpacity
-                            style={[
-                                styles.row, {
-                                    borderBottomColor: colors.border + '22',
-                                    borderBottomWidth: 1
-                                }
-                            ]}
-                            onPress={() => setShowOrderType(true)}>
-                            <Text style={[textStyle, styles.rowLabel]}>*Ordering for</Text>
+                        <TouchableOpacity onPress={() => setShowOrderType(true)}
+                                          style={[
+                                              styles.row, {
+                                                  borderBottomColor: colors.border + '22',
+                                                  borderBottomWidth: 1
+                                              }
+                                          ]}>
+                            <Text style={[textStyle, styles.rowLabel]}>Ordering for*</Text>
                             <View>
                                 {orderType === ''? (
-                                    <View style={styles.requiredBadge}><Text
-                                        style={styles.requiredText}>SELECT</Text></View>
+                                    <View style={[styles.requiredBadge, boxShadowLargeStyle]}>
+                                        <Text style={styles.requiredText}>SELECT</Text>
+                                    </View>
                                 ) : (
                                      <Text style={[textStyle, styles.rowValue]}>{orderType}</Text>
                                  )}
                             </View>
                         </TouchableOpacity>
 
-                        <TouchableOpacity style={[
-                            styles.row, {
-                                borderBottomColor: colors.border + '22',
-                                borderBottomWidth: 1
-                            }
-                        ]}
-                                          onPress={() => setShowOrderPayMethod(true)}>
-                            <Text style={[textStyle, styles.rowLabel]}>*Payment method</Text>
+                        <TouchableOpacity onPress={() => setShowOrderPayMethod(true)}
+                                          style={[
+                                              styles.row, {
+                                                  borderBottomColor: colors.border + '22',
+                                                  borderBottomWidth: 1
+                                              }
+                                          ]}>
+                            <Text style={[textStyle, styles.rowLabel]}>Payment method*</Text>
                             <View>
                                 {orderPaymentMethod === ''? (
-                                    <View style={styles.requiredBadge}><Text
-                                        style={styles.requiredText}>SELECT</Text></View>
+                                    <View style={[styles.requiredBadge, boxShadowLargeStyle]}>
+                                        <Text style={styles.requiredText}>SELECT</Text>
+                                    </View>
                                 ) : (
                                      <Text style={[textStyle, styles.rowValue]}>{orderPaymentMethod}</Text>
                                  )}
                             </View>
                         </TouchableOpacity>
 
-                        <TouchableOpacity style={styles.row} onPress={() => {
-                            if (orderTime === '') {
-
-                            }
-                            setShowOrderTime(true)
-                        }}>
-                            <Text style={[textStyle, styles.rowLabel]}>*Order time</Text>
+                        <TouchableOpacity style={styles.row}
+                                          onPress={() => {
+                                              console.log(typeof orderTime)
+                                              setShowOrderTime(true)
+                                          }}>
+                            <Text style={[textStyle, styles.rowLabel]}>Order time*</Text>
                             <View>
-                                {orderTime === ''? (
-                                    <View style={styles.requiredBadge}><Text
-                                        style={styles.requiredText}>SELECT</Text></View>
+                                {orderTime === '' || orderTime === 'UNSELECTED'? (
+                                    <View style={[styles.requiredBadge, boxShadowLargeStyle]}>
+                                        <Text style={styles.requiredText}>SELECT</Text>
+                                    </View>
                                 ) : (
-                                     <Text
-                                         style={[textStyle, styles.rowValue]}>{isASAP? 'ASAP' : orderTime}</Text>
+                                     <Text style={[textStyle, styles.rowValue]}>
+                                         {isASAP? 'ASAP' : orderTime}
+                                     </Text>
                                  )}
                             </View>
                         </TouchableOpacity>
                     </View>
 
                     {/* ── Loyalty Points Card ── */}
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]}>
                         <View className="p-4 border-b" style={{ borderBottomColor: colors.border + '33' }}>
                             <View className="flex-row items-center gap-2 mb-1">
                                 <Icon name="star" type="material" size={20} color="#e5a93b"/>
@@ -467,7 +472,7 @@ export default function Checkout() {
                     </View>
 
                     {/* ── Your Order Card ── */}
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]}>
                         <View className="p-4 border-b" style={{ borderBottomColor: colors.border + '33' }}>
                             <View className="flex-row items-center gap-2 mb-1">
                                 <Icon name="shopping-bag" type="material" size={20} color={colors.link}/>
@@ -499,7 +504,7 @@ export default function Checkout() {
                     </View>
 
                     {/* ── Order Notes Card ── */}
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]} className="pb-4">
+                    <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]} className="pb-4">
                         <View className="p-4 border-b" style={{ borderBottomColor: colors.border + '33' }}>
                             <View className="flex-row items-center gap-2 mb-1">
                                 <Icon name="edit-note" type="material" size={20} color={colors.link}/>
@@ -509,22 +514,21 @@ export default function Checkout() {
                                 information.</Text>
                         </View>
                         <View className="px-4 pt-4">
-                            <TextInput
-                                style={[
-                                    styles.notesInput, {
-                                        backgroundColor: colors.background,
-                                        color: colors.text,
-                                        borderColor: colors.border + '33'
-                                    }
-                                ]}
-                                placeholder="e.g. No onions, extra spicy, ring doorbell…"
-                                placeholderTextColor={colors.defaultText}
-                                value={orderNotes}
-                                onChangeText={(text) => dispatch(OrderDetails.setOrderNotes(text))}
-                                multiline
-                                numberOfLines={3}
-                                textAlignVertical="top"
-                                maxLength={250}
+                            <TextInput value={orderNotes}
+                                       style={[
+                                           styles.notesInput, {
+                                               backgroundColor: colors.background,
+                                               color: colors.text,
+                                               border: 0
+                                           }, insetShadowStyle
+                                       ]}
+                                       placeholder="e.g. No onions, extra spicy, ring doorbell…"
+                                       placeholderTextColor={colors.defaultText}
+                                       onChangeText={(text) => dispatch(OrderDetails.setOrderNotes(text))}
+                                       multiline
+                                       numberOfLines={3}
+                                       textAlignVertical="top"
+                                       maxLength={250}
                             />
                             <Text style={[styles.notesCharCount, { color: colors.defaultText }]}>
                                 {orderNotes.length}/250
@@ -537,10 +541,9 @@ export default function Checkout() {
                                     address form)</Text>
                                 <TextInput
                                     style={[
-                                        styles.notesInput, {
+                                        styles.notesInput, insetShadowStyle, {
                                             backgroundColor: colors.background,
                                             color: colors.text,
-                                            borderColor: colors.border + '33'
                                         }
                                     ]}
                                     placeholder="e.g. Doorbell broken, please knock loudly, need to walk up footpath…"
@@ -559,7 +562,7 @@ export default function Checkout() {
                     </View>
 
                     {/* ── Summary & Totals Card ── */}
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]}>
                         <View className="p-4 gap-2.5">
                             <View className="flex-row justify-between items-center">
                                 <Text style={[textStyle, styles.summaryLabel]}>Subtotal</Text>
@@ -616,12 +619,11 @@ export default function Checkout() {
                             </View>
 
                             <View className="mt-2">
-                                <LoadingButton
-                                    onPress={placeOrderPressed}
-                                    loading={loading}
-                                    active={canPlaceOrder}
-                                    style={{ backgroundColor: colors.primary }}
-                                    text="Place Order"
+                                <LoadingButton onPress={placeOrderPressed}
+                                               loading={loading}
+                                               active={canPlaceOrder}
+                                               style={{ backgroundColor: colors.primary }}
+                                               text="Place Order"
                                 />
                             </View>
                         </View>
@@ -715,14 +717,18 @@ export default function Checkout() {
                                     borderColor: colors.border + '22'
                                 }
                             ]}>
-                                <Picker
-                                    selectedValue={orderTime}
-                                    itemStyle={{ color: colors.text, fontSize: 16, fontWeight: '600' }}
-                                    onValueChange={(itemValue, itemIndex) => {
-                                        dispatch(OrderDetails.setIsASAP(itemIndex === 0))
-                                        dispatch(OrderDetails.setOrderTime(itemValue))
-                                    }}
-                                >
+                                <Picker selectedValue={orderTime}
+                                        prompt="Please select a time"
+                                        itemStyle={{ color: colors.text, fontSize: 16, fontWeight: '600' }}
+                                        style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}
+                                        dropdownIconColor={colors.text}
+                                        onValueChange={(itemValue, itemIndex) => {
+                                            if (itemValue !== 'UNSELECTED') {
+                                                dispatch(OrderDetails.setIsASAP(itemIndex === 1))
+                                                dispatch(OrderDetails.setOrderTime(itemValue))
+                                            }
+                                        }}>
+                                    <Picker.Item label="" value="UNSELECTED" enabled={false}/>
                                     {orderTimes.map((time, index) => (
                                         <Picker.Item key={index} label={time.label} value={time.value}/>
                                     ))}
@@ -749,9 +755,8 @@ export default function Checkout() {
                         <View className="flex-row justify-between items-center px-6 py-4 border-b"
                               style={{ borderBottomColor: colors.border + '22' }}>
                             <Text style={textStyle} className="text-xl font-bold">Select Payment Method</Text>
-                            <TouchableOpacity
-                                style={[styles.modalCloseBtn, { backgroundColor: colors.border + '22' }]}
-                                onPress={() => setShowOrderPayMethod(false)}>
+                            <TouchableOpacity style={[styles.modalCloseBtn, { backgroundColor: colors.border + '22' }]}
+                                              onPress={() => setShowOrderPayMethod(false)}>
                                 <Icon name="close" color={colors.text} size={20}/>
                             </TouchableOpacity>
                         </View>
@@ -760,7 +765,9 @@ export default function Checkout() {
                                 style={[
                                     styles.paymentMethodCard, {
                                         backgroundColor: colors.card,
-                                        borderColor: orderPaymentMethod === 'CASH'? colors.link + '33' : colors.border + '88'
+                                        borderColor: orderPaymentMethod === 'CASH'?
+                                                     colors.link + '33' :
+                                                     colors.border + '88'
                                     }
                                 ]}
                                 onPress={() => dispatch(OrderDetails.setPaymentMethod('CASH'))}
@@ -791,40 +798,38 @@ export default function Checkout() {
                                     size={24}/>
                             </TouchableOpacity>
 
-                            <TouchableOpacity
-                                style={[
-                                    styles.paymentMethodCard, {
-                                        backgroundColor: colors.card,
-                                        borderColor: orderPaymentMethod === 'CARD'? colors.link + '33' : colors.border + '88'
-                                    }
-                                ]}
-                                onPress={() => dispatch(OrderDetails.setPaymentMethod('CARD'))}
-                                activeOpacity={0.8}
-                            >
+                            <TouchableOpacity activeOpacity={0.8}
+                                              style={[
+                                                  styles.paymentMethodCard, {
+                                                      backgroundColor: colors.card,
+                                                      borderColor: orderPaymentMethod === 'CARD'?
+                                                                   colors.link + '33' :
+                                                                   colors.border + '88'
+                                                  }
+                                              ]}
+                                              onPress={() => dispatch(OrderDetails.setPaymentMethod('CARD'))}>
                                 <View className="flex-row items-center gap-3">
-                                    <View
-                                        style={[
-                                            styles.paymentIconBg,
-                                            {
-                                                backgroundColor: orderPaymentMethod === 'CARD'?
-                                                                 colors.link + '15' :
-                                                                 colors.border + '15'
-                                            }
-                                        ]}>
+                                    <View style={[
+                                        styles.paymentIconBg,
+                                        {
+                                            backgroundColor: orderPaymentMethod === 'CARD'?
+                                                             colors.link + '15' :
+                                                             colors.border + '15'
+                                        }
+                                    ]}>
                                         <Icon name="credit-card" type="material" size={24}
                                               color={orderPaymentMethod === 'CARD'? colors.link : colors.text}/>
                                     </View>
                                     <View>
                                         <Text style={[textStyle, styles.paymentMethodTitle]}>CARD</Text>
-                                        <Text style={[textStyle, styles.paymentMethodSub]}>Pay securely with
+                                        <Text style={[textStyle, styles.paymentMethodSub]}>Pay securely via
                                             Stripe</Text>
                                     </View>
                                 </View>
-                                <Icon
-                                    name={orderPaymentMethod === 'CARD'? 'check-circle' : 'radio-button-unchecked'}
-                                    type="material"
-                                    color={orderPaymentMethod === 'CARD'? colors.link : colors.border + '66'}
-                                    size={24}/>
+                                <Icon name={orderPaymentMethod === 'CARD'? 'check-circle' : 'radio-button-unchecked'}
+                                      type="material"
+                                      color={orderPaymentMethod === 'CARD'? colors.link : colors.border + '66'}
+                                      size={24}/>
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -982,7 +987,6 @@ const styles = StyleSheet.create({
 
     // Order notes
     notesInput: {
-        borderWidth: 1,
         borderRadius: 14,
         paddingHorizontal: 14,
         paddingTop: 12,

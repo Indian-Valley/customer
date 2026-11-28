@@ -13,7 +13,7 @@ export default function HeroTabItem({ image, children }) {
                     colors={['rgba(0,0,0,0.8)', 'rgba(0,0,0,0.15)', 'rgba(0,0,0,0.8)']}
                     style={StyleSheet.absoluteFill}/>
 
-                <View className="absolute left-0 w-full h-2/3 flex-col justify-center items-center">
+                <View className="absolute left-0 right-0 w-full h-3/4 flex-col justify-center items-center">
                     {children}
                 </View>
             </View>

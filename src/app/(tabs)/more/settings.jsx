@@ -1,4 +1,4 @@
-import Header from '@/src/components/Header'
+import Header from '../../../components/ui/Header/Header'
 import { useSettings } from '@/src/contexts/SettingsContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Icon, Switch } from '@rneui/themed'
@@ -32,7 +32,7 @@ function SectionLabel({ label, colors }) {
 
 export default function SettingsScreen() {
 
-    const { colors, textStyle, backgroundStyle, shadowStyle } = useTheme()
+    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
     const { settings, updateSetting, resetSettings } = useSettings()
 
     const onReset = async () => {
@@ -79,7 +79,7 @@ export default function SettingsScreen() {
                 {/* ── Appearance ── */}
                 <View>
                     <SectionLabel label="APPEARANCE" colors={colors} />
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                         <ToggleRow
                             label="Follow System Theme"
                             subtitle="Match your device's appearance"
@@ -103,7 +103,7 @@ export default function SettingsScreen() {
                 {/* ── Notifications ── */}
                 <View>
                     <SectionLabel label="NOTIFICATIONS" colors={colors} />
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                         <ToggleRow
                             label="Allow Notifications"
                             subtitle="Master toggle for all notifications"
@@ -137,7 +137,7 @@ export default function SettingsScreen() {
                 {/* ── General ── */}
                 <View>
                     <SectionLabel label="GENERAL" colors={colors} />
-                    <View style={[{ backgroundColor: colors.card }, shadowStyle, styles.card]}>
+                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                         <TouchableOpacity
                             onPress={onReset}
                             activeOpacity={0.6}

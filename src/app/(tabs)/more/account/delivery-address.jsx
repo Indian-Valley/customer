@@ -1,7 +1,8 @@
 import ApiManager from '@/src/apiManager/apiManager'
 import AddressAccordion from '@/src/components/address/AddressAccordion'
 import AddressForm from '@/src/components/address/AddressForm'
-import Header from '@/src/components/Header'
+import CustomModal from '@/src/components/common/CustomModal'
+import Header from '../../../../components/ui/Header/Header'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Divider, Icon } from '@rneui/themed'
@@ -61,6 +62,7 @@ export default function DeliveryAddressScreen() {
             loadAddresses()
         } else {
             console.log('error: ', res.error)
+            Alert.alert('An error occurred', res.error)
         }
         setLoading(false)
     }
@@ -141,34 +143,12 @@ export default function DeliveryAddressScreen() {
                 <View style={{ opacity: 0.6 }} className="w-full h-full bg-black absolute top-0 left-0"/>
             )}
 
-            <Modal visible={showAddAddressModal}
-                   animationType="slide"
-                   transparent={true}>
-                <View className="flex-1">
-                    <TouchableOpacity className="z-50 flex-1" onPress={() => { setShowAddAddressModal(false) }}/>
-
-                    <View style={{ paddingBottom: insets.bottom, backgroundColor: colors.background }}
-                          className="border rounded-t-3xl border-gray-500">
-
-                        <View className="flex-row justify-between items-center p-4 rounded-t-3xl"
-                              style={{ backgroundColor: colors.card }}>
-                            <Text style={textStyle} className="text-2xl font-bold text-center">Add an address</Text>
-                            <TouchableOpacity style={{ backgroundColor: colors.link }}
-                                              className="p-1 rounded-full"
-                                              onPress={onCloseModal}>
-                                <Icon name="close" color={colors.linkText} size={28}/>
-                            </TouchableOpacity>
-                        </View>
-
-                        <Divider/>
-
-                        <ScrollView className="h-1/2">
-                            <AddressForm saveAddress={addAddress}/>
-                        </ScrollView>
-
-                    </View>
-                </View>
-            </Modal>
+            <CustomModal title="Add an address" showModal={showAddAddressModal} setShowModal={setShowAddAddressModal}>
+                <ScrollView>
+                    <AddressForm saveAddress={addAddress}/>
+                    <View className='pt-20'/>
+                </ScrollView>
+            </CustomModal>
         </View>
     )
 }

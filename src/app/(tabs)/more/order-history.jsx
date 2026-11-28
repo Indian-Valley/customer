@@ -1,6 +1,6 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import Header from '@/src/components/Header'
-import OrderAccordion from '@/src/components/order/OrderAccordion'
+import Header from '../../../components/ui/Header/Header'
+import OrderAccordion from '../../../components/home/OrderAccordion'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Icon } from '@rneui/themed'

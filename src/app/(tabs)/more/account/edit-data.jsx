@@ -1,18 +1,31 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import Header from '@/src/components/Header'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { ListItem } from '@rneui/themed'
+import { Divider, ListItem } from '@rneui/themed'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import Header from '../../../../components/ui/Header/Header'
+
+function InputRow({ name, val, onValChange, textStyle, colors, inputProps }) {
+    return (
+        <View className="flex-row w-full p-4 items-start">
+            <Text style={textStyle} className="pr-4">{name}</Text>
+            <TextInput placeholder={`Enter ${name}...`}
+                       value={val}
+                       placeholderTextColor={colors.defaultText}
+                       onChangeText={onValChange}
+                       style={textStyle}
+                       {...inputProps}/>
+        </View>)
+}
 
 export default function EditDataScreen() {
 
     const navigation = useRouter()
     const { user, userDataLoading, updateUserData } = useAuth()
 
-    const { colors, textStyle, backgroundStyle } = useTheme()
+    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
 
     const [loading, setLoading] = useState(false)
 
@@ -113,95 +126,78 @@ export default function EditDataScreen() {
         }
     }
 
+
     return (
         <View style={backgroundStyle} className="flex-1">
-            <Header
-                hasBack={true}
-                backPress={backPress}
-                useSafeArea={false} title="Your Details"/>
+            <Header hasBack={true}
+                    backPress={backPress}
+                    useSafeArea={true} title="Your Details"/>
 
             {userDataLoading || loading? (
                 <ActivityIndicator className="m-4" size="large"/>
             ) : (
-                <ScrollView>
+                 <ScrollView>
 
-                    {userDataLoading? (
-                        <View className={'flex-row justify-center bottom-2 rounded-3xl mx-auto py-4'}>
-                            <ActivityIndicator className="m-4"
-                                               size="large"/>
-                        </View>
-                    ) : (<>
-                        <View className="border-y border-gray-500 mt-4">
+                     {userDataLoading? (
+                         <View className={'flex-row justify-center bottom-2 rounded-3xl mx-auto py-4'}>
+                             <ActivityIndicator className="m-4"
+                                                size="large"/>
+                         </View>
+                     ) : (<>
+                         <View className="mt-4">
 
-                            <ListItem onPress={() => {}}
-                                      bottomDivider
-                                      Component={TouchableOpacity}
-                                      containerStyle={{ backgroundColor: colors.card }}>
-                                <ListItem.Content>
-                                    <ListItem.Title style={textStyle}>Forename</ListItem.Title>
-                                </ListItem.Content>
-                                <ListItem.Input placeholder="Enter Forename..."
-                                                value={firstNameVal}
-                                                onChangeText={(text) => {
-                                                    setChangedFirstName(true)
-                                                    setFirstNameVal(text)
-                                                }}
-                                                style={textStyle}/>
-                            </ListItem>
-                            <ListItem onPress={() => {}}
-                                      Component={TouchableOpacity}
-                                      containerStyle={{ backgroundColor: colors.card }}>
-                                <ListItem.Content>
-                                    <ListItem.Title style={textStyle}>Surname</ListItem.Title>
-                                </ListItem.Content>
+                             <View className="mx-4 mt-4 p-2 rounded-3xl"
+                                   style={[{ backgroundColor: colors.card }, boxShadowStyle]}>
+                                 <InputRow name="First Name"
+                                           val={firstNameVal}
+                                           textStyle={textStyle}
+                                           colors={colors}
+                                           onValChange={(text) => {
+                                               setChangedFirstName(true)
+                                               setFirstNameVal(text)
+                                           }}/>
+                                 <Divider inset={true} insetType="left"/>
+                                 <InputRow name="Last Name"
+                                           val={lastNameVal}
+                                           textStyle={textStyle}
+                                           colors={colors}
+                                           onValChange={(text) => {
+                                               setChangedLastName(true)
+                                               setLastNameVal(text)
+                                           }}/>
+                             </View>
 
-                                <ListItem.Input placeholder="Enter Surname..."
-                                                value={lastNameVal}
-                                                onChangeText={(text) => {
-                                                    setChangedLastName(true)
-                                                    setLastNameVal(text)
-                                                }}
-                                                style={textStyle}/>
+                             <View className="mx-4 mt-4 p-2 rounded-3xl"
+                                   style={[{ backgroundColor: colors.card }, boxShadowStyle]}>
+                                 <InputRow name="Contact Number"
+                                           val={phoneVal}
+                                           textStyle={textStyle}
+                                           colors={colors}
+                                           inputProps={{ keyboardType: 'phone-pad' }}
+                                           onValChange={(text) => {
+                                               setChangedPhone(true)
+                                               setPhoneVal(text)
+                                           }}/>
+                             </View>
 
-                            </ListItem>
+                             <View className="mx-4 mt-4 p-2 rounded-3xl"
+                                   style={[{ backgroundColor: colors.card }, boxShadowStyle]}>
+                                 <InputRow name="Email"
+                                           val={emailVal}
+                                           textStyle={textStyle}
+                                           colors={colors}
+                                           inputProps={{ readOnly: true, style: {color: colors.text+'77'} }}
+                                           onValChange={(text) => {
+                                               setChangedEmail(true)
+                                               setEmailVal(text)
+                                           }}/>
+                             </View>
 
-                        </View>
-                        <View className="border-y border-gray-500 mt-4">
+                         </View>
+                     </>)}
 
-                            <ListItem onPress={() => {}}
-                                      Component={TouchableOpacity}
-                                      containerStyle={{ backgroundColor: colors.card, padding: 12 }}>
-                                <ListItem.Content>
-                                    <ListItem.Title style={textStyle}>Contact Number</ListItem.Title>
-                                </ListItem.Content>
-                                <ListItem.Input placeholder="Enter Mobile..."
-                                                value={phoneVal}
-                                                onChangeText={(text) => {
-                                                    setChangedPhone(true)
-                                                    setPhoneVal(text)
-                                                }}
-                                                keyboardType="phone-pad"
-                                                maxLength={20}
-                                                style={textStyle}/>
-                            </ListItem>
-                        </View>
-                        <View className="border-y border-gray-500 mt-4">
-
-                            <ListItem onPress={() => {}}
-                                      Component={TouchableOpacity}
-                                      containerStyle={{ backgroundColor: colors.card }}>
-                                <ListItem.Content>
-                                    <ListItem.Title style={textStyle}>Email</ListItem.Title>
-                                </ListItem.Content>
-                                <ListItem.Input placeholder={emailVal}
-                                                readOnly={true}
-                                                style={textStyle}/>
-                            </ListItem>
-                        </View>
-                    </>)}
-
-                </ScrollView>
-            )}
+                 </ScrollView>
+             )}
 
 
         </View>

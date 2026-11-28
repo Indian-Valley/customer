@@ -1,4 +1,4 @@
-import LoadingButton from '@/src/components/LoadingButton'
+import LoadingButton from '../components/ui/LoadingButton'
 import { info } from '@/src/constants'
 import { useTheme } from '@/src/contexts/ThemeContext'
 

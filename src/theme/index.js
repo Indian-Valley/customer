@@ -3,8 +3,8 @@ import { StyleSheet } from 'react-native';
 import { DefaultTheme, DarkTheme } from '@react-navigation/native'
 
 const themeColors = {
-    background: '#DCE0D9',
-    backgroundDark: '#040a02',
+    background: '#e6e6e6',
+    backgroundDark: '#191e19',
 
     primary: '#2B4D17',
     primaryDark: '#b9b9b9',
@@ -18,7 +18,7 @@ const themeColors = {
     secondary: '#177E89',
     secondaryDark: '#0A3135',
 
-    action: '#26A96C',
+    action: '#0f814e',
 }
 
 export const lightTheme = {
@@ -26,9 +26,10 @@ export const lightTheme = {
     dark: false,
     colors: {
         ...DefaultTheme.colors,
+        statusBar: 'dark',
         text: themeColors.text,
         defaultText: themeColors.defaultText,
-        card: '#f9f9f9',
+        card: '#f0f5f0',
         border: '#9F9F9F',
         primary: themeColors.primary,
         background: themeColors.background,
@@ -36,10 +37,10 @@ export const lightTheme = {
         linkDeselected: '#c6c6c6',
         linkText: '#ffffff',
         linkDeselectedText: '#223322',
-        toastBg: 'rgba(230,230,230,0.7)',
+        toastBg: '#dcf4dc',
         toastTitle: '#222222',
         toastText: '#444444',
-        toastBorder: '#C9C9C9',
+        toastBorder: '#c0ffb3',
         danger: '#CD5C5C',
         help: '#c59647'
     },
@@ -54,6 +55,26 @@ export const lightTheme = {
     }),
     backgroundStyle: StyleSheet.create({
         backgroundColor: themeColors.background
+    }),
+    boxShadowSmallStyle: StyleSheet.create({
+        boxShadow: '#ffffff30 0 1px 2px inset, ' +
+            '#00000030 0 1px 2px, '+
+            '#00000015 0 2px 4px'
+    }),
+    boxShadowStyle: StyleSheet.create({
+        boxShadow: '#ffffff30 0 1px 2px inset, ' +
+            '#00000030 0 2px 4px, '+
+            '#00000015 0 4px 8px'
+    }),
+    boxShadowLargeStyle: StyleSheet.create({
+        boxShadow: '#ffffff30 0 1px 2px inset, ' +
+            '#00000030 0 4px 6px, '+
+            '#00000015 0 6px 10px'
+    }),
+    insetShadowStyle: StyleSheet.create({
+        boxShadow: '#00000030 3px 3px 6px 0px inset, ' +
+            '#CCDBE820 -2px -2px 4px 1px inset, '+
+            '#00000015 0 6px 10px',
     })
 }
 
@@ -62,9 +83,10 @@ export const darkTheme = {
     dark: true,
     colors: {
         ...DarkTheme.colors,
+        statusBar: 'light',
         text: themeColors.textDark,
         defaultText: themeColors.defaultText,
-        card: '#1b221b',
+        card: '#252e25',
         border: '#b3b3b3',
         primary: themeColors.primaryDark,
         background: themeColors.backgroundDark,
@@ -72,18 +94,38 @@ export const darkTheme = {
         linkText: '#ffffff',
         linkDeselected: '#c6c6c6',
         linkDeselectedText: '#223322',
-        toastBg: 'rgba(10,10,10,0.7)',
+        toastBg: '#2c3c2c',
         toastTitle: '#EFEFEF',
         toastText: '#ABABAB',
-        toastBorder: '#C9C9C9',
+        toastBorder: '#1a271a',
         danger: '#CD5C5C',
         help: '#c59647'
     },
     shadowStyle: StyleSheet.create({
         shadowColor: '#505f50',
-        shadowOpacity: 0.4,
+        shadowOpacity: 0.5,
         shadowRadius: 4,
         elevation: 4,
+    }),
+    boxShadowSmallStyle: StyleSheet.create({
+        boxShadow: '#ffffff30 0 1px 2px inset, ' +
+            '#00000030 0 1px 2px, '+
+            '#00000015 0 2px 4px'
+    }),
+    boxShadowStyle: StyleSheet.create({
+        boxShadow: '#ffffff30 0 1px 2px inset, ' +
+            '#00000030 0 2px 4px, '+
+            '#00000015 0 4px 8px'
+    }),
+    boxShadowLargeStyle: StyleSheet.create({
+        boxShadow: '#ffffff30 0 1px 2px inset, ' +
+            '#00000030 0 4px 6px, '+
+            '#00000015 0 6px 10px'
+    }),
+    insetShadowStyle: StyleSheet.create({
+        boxShadow: '#00000030 3px 3px 6px 0px inset, ' +
+            '#CCDBE820 -2px -2px 4px 1px inset, '+
+            '#00000015 0 6px 10px',
     }),
     textStyle: StyleSheet.create({
         color: themeColors.textDark

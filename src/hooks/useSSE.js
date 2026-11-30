@@ -5,10 +5,14 @@ import showOrderStatusToast from '@/src/utils/toastHelper'
 export default function useCustomerSSE(user) {
     const eventSourceRef = useRef(null)
 
-    useEffect(() => {
-        if (!user) return;
+    const customerId = user?.customer_id
 
-        const es = apiManager.events(user.customer_id)
+    useEffect(() => {
+        // Guests have no orders to track. Also wait until the customer profile has loaded,
+        // otherwise we'd subscribe to /events/customer/undefined.
+        if (!customerId) return
+
+        const es = apiManager.events(customerId)
 
         eventSourceRef.current = es
 
@@ -37,7 +41,7 @@ export default function useCustomerSSE(user) {
         return () => {
             es.close()
         }
-    }, [user])
+    }, [customerId])
 
     return null
 }

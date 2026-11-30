@@ -15,8 +15,10 @@ export const AuthProvider = ({ children }) => {
         setUser({ ...userData })
     }
 
+    // Functional update: callers (e.g. sign-up, checkout) often hold a stale `user` from an
+    // earlier render, so merge into the latest state rather than the captured value.
     const updateUserData = userData => {
-        setUser({ ...user, ...userData })
+        setUser(prev => ({ ...prev, ...userData }))
     }
 
     return (

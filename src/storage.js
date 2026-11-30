@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// Set once the first-launch welcome slides have been seen (or skipped).
+export const WELCOME_SEEN_KEY = 'Welcome Seen';
+
 export const saveString = async (key, value) => {
     try {
         await AsyncStorage.setItem(key, value);

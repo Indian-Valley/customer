@@ -1,14 +1,16 @@
+import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { numCartItems, selectCartTotal } from '@/src/slices/cartSlice'
 import FontAwesome from '@expo/vector-icons/FontAwesome'
 import { useRouter } from 'expo-router'
-import { Animated, Text, TouchableOpacity, useAnimatedValue, View } from 'react-native'
+import { Alert, Animated, Text, TouchableOpacity, useAnimatedValue, View } from 'react-native'
 import { useSelector } from 'react-redux'
 
 
 export default function CartIcon() {
 
     const { colors } = useTheme()
+    const { user } = useAuth()
     const navigation = useRouter()
 
     const totalCartItems = useSelector(numCartItems)
@@ -43,6 +45,16 @@ export default function CartIcon() {
 
             <TouchableOpacity
                 onPress={() => {
+                    if (!user?.customer_id) {
+                        // Ordering is account-based; browsing and building a basket are not.
+                        // The basket lives in Redux, so it survives the trip through login/sign-up.
+                        Alert.alert('Sign in to order', 'Log in or create an account to place your order. Your basket will be saved.', [
+                            { text: 'Cancel', style: 'cancel' },
+                            { text: 'Create Account', onPress: () => navigation.push('/signup') },
+                            { text: 'Log In', onPress: () => navigation.push('/login') }
+                        ])
+                        return
+                    }
                     navigation.push('/order/checkout')
                 }}
                 style={{

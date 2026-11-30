@@ -1,6 +1,7 @@
 import Header from '../../../components/ui/Header/Header'
 import { MenuRow, SectionLabel } from '@/src/components/settings/MenuRow'
 import { info } from '@/src/constants'
+import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { Icon } from '@rneui/themed'
 
@@ -17,6 +18,8 @@ export default function MoreScreen() {
 
     const navigation = useRouter()
     const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
+    const { user } = useAuth()
+    const isGuest = !user?.customer_id
 
     return (
         <View style={backgroundStyle} className="flex-1">
@@ -30,9 +33,9 @@ export default function MoreScreen() {
                     <SectionLabel label="SETTINGS" colors={colors}/>
                     <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
                         <MenuRow icon="person-outline"
-                                 label="Account"
-                                 subtitle="Manage your profile & details"
-                                 onPress={() => navigation.navigate('/more/account')}
+                                 label={isGuest? 'Log In or Sign Up' : 'Account'}
+                                 subtitle={isGuest? 'Order, track deliveries & earn rewards' : 'Manage your profile & details'}
+                                 onPress={() => isGuest? navigation.push('/login') : navigation.navigate('/more/account')}
                                  colors={colors}
                                  textStyle={textStyle}/>
                         <MenuRow icon="settings"
@@ -51,7 +54,7 @@ export default function MoreScreen() {
                         <MenuRow icon="history"
                                  label="Order History"
                                  subtitle="View & reorder past meals"
-                                 onPress={() => navigation.navigate('/more/order-history')}
+                                 onPress={() => isGuest? navigation.push('/login') : navigation.navigate('/more/order-history')}
                                  colors={colors}
                                  textStyle={textStyle}/>
                         <MenuRow icon="emoji-events"

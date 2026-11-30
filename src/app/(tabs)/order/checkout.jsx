@@ -4,6 +4,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import { numCartItems, removeFromCart, selectCartItems, selectCartTotal } from '@/src/slices/cartSlice'
 import * as OrderDetails from '@/src/slices/orderDetailsSlice'
 import { get } from '@/src/storage'
+import { isValidPhone, normalisePhone } from '@/src/utils/phone'
 import { Picker } from '@react-native-picker/picker'
 
 import { Icon } from '@rneui/themed'
@@ -87,11 +88,18 @@ export default function Checkout() {
         loadFees()
     }, [])
 
-    const { user } = useAuth()
+    const { user, updateUserData } = useAuth()
 
+    // Contact number: optional at sign-up (App Store 5.1.1(v)) but needed to fulfil an order.
+    const [contactPhone, setContactPhone] = useState(user?.tel || '')
+    const phoneValid = isValidPhone(contactPhone)
+
+    useEffect(() => {
+        if (user?.tel) setContactPhone(current => current || user.tel)
+    }, [user?.tel])
 
     // Loyalty points
-    const availablePoints = user.points_balance || 0
+    const availablePoints = user?.points_balance || 0
 
     // Calculate base discounts 10% off on cash+collection
     const calculateDiscounts = () => {
@@ -160,8 +168,8 @@ export default function Checkout() {
 
     useEffect(() => {
         const fieldsFilled = (orderPaymentMethod !== '' && orderType !== '' && orderTime !== '' && orderTime !== 'UNSELECTED')
-        setCanPlaceOrder(fieldsFilled)
-    }, [orderPaymentMethod, orderType, orderTime])
+        setCanPlaceOrder(fieldsFilled && phoneValid)
+    }, [orderPaymentMethod, orderType, orderTime, phoneValid])
 
     // Group items and calculate totals / points
     useEffect(() => {
@@ -272,8 +280,28 @@ export default function Checkout() {
         navigation.navigate('./preparing-order')
     }
 
+    // Save a new or changed contact number to the customer's profile, which is where the
+    // staff app reads it from. Returns false (and tells the user) if it couldn't be saved.
+    const saveContactPhone = async () => {
+        const phone = normalisePhone(contactPhone)
+        if (phone === normalisePhone(user?.tel)) return true
+
+        setLoading(true)
+        const res = await ApiManager.updateCustomerDetails(user.customer_id, { tel: phone })
+        setLoading(false)
+
+        if (!res.success) {
+            Alert.alert('Contact Number', 'We couldn\'t save your phone number. Please try again.')
+            return false
+        }
+        updateUserData({ tel: phone })
+        return true
+    }
+
     const placeOrderPressed = async () => {
         if (!canPlaceOrder) return
+
+        if (!(await saveContactPhone())) return
 
         // If points are being redeemed, validate with backend first
         if (pointsRedeemed > 0) {
@@ -298,6 +326,23 @@ export default function Checkout() {
         const paddingToBottom = 50
         const reachedBottom = layoutMeasurement.height + contentOffset.y >= contentSize.height - paddingToBottom
         setIsAtBottom(reachedBottom)
+    }
+
+    // Normally guests are stopped at the basket button (CartIcon); this covers any other route in.
+    if (!user?.customer_id) {
+        return (
+            <View style={backgroundStyle} className="flex-1">
+                <Header hasBack={true} title="Checkout"/>
+
+                <View className="flex-1 items-center justify-center px-8">
+                    <Icon name="person-outline" type="material" size={64} color={colors.text}/>
+                    <Text style={textStyle} className="font-bold m-4 text-xl text-center">Sign in to place your order</Text>
+                    <Text style={[textStyle, styles.subText]} className="text-center">
+                        Go back and tap your basket to log in or create an account. Your basket will be saved.
+                    </Text>
+                </View>
+            </View>
+        )
     }
 
     if (totalCartItems === 0) {
@@ -392,6 +437,40 @@ export default function Checkout() {
                                  )}
                             </View>
                         </TouchableOpacity>
+                    </View>
+
+                    {/* ── Contact Number Card ── */}
+                    <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]} className="pb-4">
+                        <View className="p-4 border-b" style={{ borderBottomColor: colors.border + '33' }}>
+                            <View className="flex-row items-center gap-2 mb-1">
+                                <Icon name="phone" type="material" size={20} color={colors.link}/>
+                                <Text style={textStyle} className="text-lg font-bold">Contact Number*</Text>
+                            </View>
+                            <Text style={[textStyle, styles.subText]}>So the restaurant can contact you about this
+                                order. It will be saved to your account.</Text>
+                        </View>
+                        <View className="px-4 pt-4">
+                            <TextInput value={contactPhone}
+                                       style={[
+                                           styles.phoneInput, {
+                                               backgroundColor: colors.background,
+                                               color: colors.text
+                                           }, insetShadowStyle
+                                       ]}
+                                       placeholder="e.g. 07700 900123"
+                                       placeholderTextColor={colors.defaultText}
+                                       onChangeText={setContactPhone}
+                                       keyboardType="phone-pad"
+                                       autoComplete="tel"
+                                       textContentType="telephoneNumber"
+                                       maxLength={20}
+                            />
+                            {contactPhone.length > 0 && !phoneValid && (
+                                <Text style={[styles.notesCharCount, { color: '#b50202' }]}>
+                                    Please enter a valid UK phone number
+                                </Text>
+                            )}
+                        </View>
                     </View>
 
                     {/* ── Loyalty Points Card ── */}
@@ -994,6 +1073,12 @@ const styles = StyleSheet.create({
         fontSize: 14,
         minHeight: 80,
         lineHeight: 20
+    },
+    phoneInput: {
+        borderRadius: 14,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+        fontSize: 16
     },
     notesCharCount: {
         fontSize: 11,

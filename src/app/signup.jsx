@@ -5,6 +5,7 @@ import LoadingButton from '../components/ui/LoadingButton'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { supabase } from '@/src/lib/supabase'
+import { isValidPhone, normalisePhone } from '@/src/utils/phone'
 
 import { Icon } from '@rneui/themed'
 import { useRouter } from 'expo-router'
@@ -63,11 +64,16 @@ export default function SignUpScreen() {
         let firstName = firstNameRef.current.trim()
         let lastName = lastNameRef.current.trim()
         let email = emailRef.current.trim()
-        let phone = phoneRef.current.trim()
+        let phone = normalisePhone(phoneRef.current)
 
-        if (email === '' || newPassword === '' || firstName === '' ||
-            lastName === '' || phone === '') {
+        if (email === '' || newPassword === '' || firstName === '' || lastName === '') {
             Alert.alert('Sign up', 'Please enter all the required fields')
+            return
+        }
+
+        // Phone is optional here (App Store guideline 5.1.1(v)); it's requested at checkout instead.
+        if (phone !== '' && !isValidPhone(phone)) {
+            Alert.alert('Sign up', 'Please enter a valid UK phone number, or leave it blank')
             return
         }
 
@@ -112,9 +118,16 @@ export default function SignUpScreen() {
             console.log('Successfully created stripe customer account')
             console.log('Fetched User Data', res.data)
 
-            if (res) {
-                updateUserData({ ...res.data, customer_id: res.data.id })
+            let customer = res.data
+            if (phone !== '' && !customer.tel) {
+                const telRes = await ApiManager.updateCustomerDetails(customer.id, { tel: phone })
+                if (telRes.success) customer = telRes.data
+                else console.log('Error saving phone number', telRes.error)
             }
+
+            // Keep the auth user's `id` (uuid) intact; the customer row's id goes in customer_id.
+            const { id: customerId, ...customerFields } = customer
+            updateUserData({ ...customerFields, customer_id: customerId })
             setUserDataLoading(false)
         }
         setIsLoading(false)
@@ -156,7 +169,7 @@ export default function SignUpScreen() {
                                autoCapitalize="none"
                                autoComplete="email"/>
                         <Input icon={<Icon name="phone" size={26} color={colors.text}/>}
-                               placeholder="Mobile number"
+                               placeholder="Mobile number (optional)"
                                onChangeText={val => phoneRef.current = val}
                                keyboardType="number-pad"
                                autoComplete="tel"/>

@@ -102,14 +102,25 @@ export default function HomeScreen() {
         setShowNotifications(true)
     }
 
+    const isGuest = !userDataLoading && !user?.customer_id
+
     useEffect(() => {
-        if (!userDataLoading) {
-            loadAddresses()
-            fetchCurrentOrders()
-            getPreviousOrders()
-            fetchNotifs()
+        if (userDataLoading) return
+
+        if (!user?.customer_id) {
+            // Guest: nothing account-specific to load.
+            setAddresses([])
+            setCurrentOrders([])
+            setPrevOrders([])
+            setNotifs([])
+            return
         }
-    }, [userDataLoading])
+
+        loadAddresses()
+        fetchCurrentOrders()
+        getPreviousOrders()
+        fetchNotifs()
+    }, [userDataLoading, user?.customer_id])
 
     if (userDataLoading) {
         return <LoadingScreen loadingText="Loading user details..."/>
@@ -127,7 +138,7 @@ export default function HomeScreen() {
 
         <View style={backgroundStyle} className="flex-1 w-full">
             <Header title="Home"
-                    rightBtn={() =>
+                    rightBtn={isGuest? undefined : () =>
                         <TouchableOpacity onPress={showNotifModal}
                                           style={[
                                               { backgroundColor: colors.link },
@@ -152,7 +163,7 @@ export default function HomeScreen() {
                             <Text style={styles.tabText}
                                   numberOfLines={1}
                                   adjustsFontSizeToFit={true}>
-                                Hey {user?.first_names?.toUpperCase()}!
+                                Hey {user?.first_names? user.first_names.toUpperCase() : 'THERE'}!
                             </Text>
                             <ShadowText text="HUNGRY?"/>
                         </HeroTabItem>
@@ -240,8 +251,35 @@ export default function HomeScreen() {
                     </View>
                 )}
 
+                {/* ── Guest sign-in prompt ── */}
+                {isGuest && (
+                    <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]}>
+                        <View style={styles.cardHeader}>
+                            <View style={[styles.cardIconWrap, { backgroundColor: colors.link + '22' }]}>
+                                <Icon name="person-outline" type="material" size={20} color={colors.link}/>
+                            </View>
+                            <View style={{ flex: 1 }}>
+                                <Text style={[textStyle, styles.cardTitle]}>Sign in to order</Text>
+                                <Text style={[textStyle, styles.cardSubtitle]}>Track orders, save addresses and earn rewards</Text>
+                            </View>
+                        </View>
+                        <View className="flex-row gap-3 px-4 pb-4">
+                            <TouchableOpacity onPress={() => navigation.push('/login')}
+                                              className="flex-1 items-center rounded-full py-3"
+                                              style={{ backgroundColor: colors.link }}>
+                                <Text style={{ color: colors.linkText }} className="font-bold">Log In</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity onPress={() => navigation.push('/signup')}
+                                              className="flex-1 items-center rounded-full py-3"
+                                              style={{ backgroundColor: colors.link + '22' }}>
+                                <Text style={textStyle} className="font-bold">Create Account</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                )}
+
                 {/* ── Previous Orders Card ── */}
-                <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]}>
+                {!isGuest && <View style={[{ backgroundColor: colors.card }, boxShadowLargeStyle, styles.card]}>
                     <View style={styles.cardHeader}>
                         <View style={[styles.cardIconWrap, { backgroundColor: colors.link + '22' }]}>
                             <Icon name="history" type="material" size={20} color={colors.link}/>
@@ -280,7 +318,7 @@ export default function HomeScreen() {
                         </Link>
 
                     </>)}
-                </View>
+                </View>}
 
                 <View className="m-4 rounded-2xl overflow-hidden"
                       style={[{ backgroundColor: colors.card }, boxShadowLargeStyle]}>

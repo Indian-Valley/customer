@@ -14,6 +14,7 @@ export default function OffersScreen() {
     const { backgroundStyle, textStyle, colors, boxShadowLargeStyle, insetShadowStyle } = useTheme()
 
     const { user } = useAuth()
+    const isGuest = !user?.customer_id
 
     const navigation = useRouter()
 
@@ -58,7 +59,7 @@ export default function OffersScreen() {
                                   style={[textStyle, { fontSize: 100 }]}
                                   numberOfLines={1}
                                   adjustsFontSizeToFit={true}>
-                                {user.points_balance? user.points_balance : '0'}
+                                {user?.points_balance? user.points_balance : '0'}
                             </Text>
                             <View className="flex-row justify-center items-center -mt-2">
                                 <Icon name="star" size={24} color="gold"/>
@@ -71,15 +72,20 @@ export default function OffersScreen() {
                         </View>
 
                         <View className="p-4">
-                            <Text style={textStyle} className='text-center'>You can cash these points in at the checkout to save on your order!</Text>
+                            <Text style={textStyle} className='text-center'>
+                                {isGuest
+                                 ? 'Create an account or log in to start earning points on every order!'
+                                 : 'You can cash these points in at the checkout to save on your order!'}
+                            </Text>
                         </View>
 
                         <Divider inset={true} insetType="middle"/>
 
                         <View className="flex-row justify-center items-center mt-4 py-2 rounded-xl" style={[{backgroundColor: colors.link + '11'}, boxShadowLargeStyle]}>
-                            <TouchableOpacity className="flex-row items-center" onPress={() => {navigation.navigate('/offers/transactions')}}>
-                                <Text style={{ color: colors.link }} className="text-center font-bold mx-2">View Points
-                                    Transactions</Text>
+                            <TouchableOpacity className="flex-row items-center"
+                                              onPress={() => navigation.push(isGuest? '/login' : '/offers/transactions')}>
+                                <Text style={{ color: colors.link }} className="text-center font-bold mx-2">
+                                    {isGuest? 'Log In or Sign Up' : 'View Points Transactions'}</Text>
                                 <View style={{ backgroundColor: colors.link }} className="rounded-full p-1">
                                     <Icon name="chevron-right" size={24} color={colors.linkText}/>
                                 </View>

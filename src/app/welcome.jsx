@@ -7,7 +7,7 @@ import { Icon } from '@rneui/themed'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useRef, useState } from 'react'
-import { FlatList, Image, Pressable, Text, useWindowDimensions, View } from 'react-native'
+import { FlatList, Image, Pressable, StatusBar as RNStatusBar, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 // First-launch onboarding. Shown once to users who aren't signed in (see useAuthListener).
@@ -42,6 +42,9 @@ export default function WelcomeScreen() {
     const listRef = useRef(null)
     const [index, setIndex] = useState(0)
     const isLastSlide = index === SLIDES.length - 1
+
+    // With a translucent status bar, Android can report a top inset of 0; fall back to its height.
+    const topInset = Math.max(insets.top, RNStatusBar.currentHeight ?? 0)
 
     // Size of the curved header image, and the area the slide visuals sit in.
     const visualHeight = height * 0.45
@@ -114,12 +117,20 @@ export default function WelcomeScreen() {
 
             {/* Skip */}
             {!isLastSlide && (
-                <Pressable onPress={() => finish()}
-                           hitSlop={12}
-                           style={({ pressed }) => [{ top: insets.top + 8, opacity: pressed? 0.7 : 1 }]}
-                           className="absolute right-4 px-4 py-2 rounded-full bg-black/40">
-                    <Text className="text-white font-semibold">Skip</Text>
-                </Pressable>
+                // Position on a wrapper View: NativeWind ignores Pressable's style function when className is set.
+                <View style={{ position: 'absolute', top: topInset + 8, right: 16 }}>
+                    <Pressable onPress={() => finish()}
+                               hitSlop={12}
+                               style={({ pressed }) => ({
+                                   opacity: pressed? 0.7 : 1,
+                                   backgroundColor: 'rgba(0,0,0,0.4)',
+                                   borderRadius: 999,
+                                   paddingHorizontal: 16,
+                                   paddingVertical: 8
+                               })}>
+                        <Text style={{ color: '#fff', fontWeight: '600' }}>Skip</Text>
+                    </Pressable>
+                </View>
             )}
 
             <View style={{ paddingBottom: insets.bottom + 8 }}>

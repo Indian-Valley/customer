@@ -263,7 +263,7 @@ export default function HomeScreen() {
                                 <Text style={[textStyle, styles.cardSubtitle]}>Track orders, save addresses and earn rewards</Text>
                             </View>
                         </View>
-                        <View className="flex-row gap-3 px-4 pb-4">
+                        <View className="flex-row gap-3 px-4 pt-3 pb-4">
                             <TouchableOpacity onPress={() => navigation.push('/login')}
                                               className="flex-1 items-center rounded-full py-3"
                                               style={{ backgroundColor: colors.link }}>

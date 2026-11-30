@@ -1,29 +1,40 @@
 import EventSource from "react-native-sse"
 
 import ENDPOINTS from "@/src/apiManager/EndPoints"
+import { supabase } from "@/src/lib/supabase"
 
 const BASE_URL = 'https://indian-valley-server.onrender.com'
 // const BASE_URL = 'http://localhost:3000'
 
+// The signed-in user's Supabase access token, or null for guests. getSession() returns the
+// cached session and refreshes it first if it has expired, so this is cheap to call per request.
+async function getAccessToken() {
+    try {
+        const { data } = await supabase.auth.getSession()
+        return data?.session?.access_token ?? null
+    } catch (err) {
+        console.log('Failed to read auth session', err)
+        return null
+    }
+}
+
 class APIMethods {
-    static apiRequest(method, url, body = {}) {
-        url = BASE_URL + url;
-        return new Promise((resolve, reject) => {
-            fetch(
-                url,
-                Object.keys(body).length > 0 ? {
-                    method,
-                    body: JSON.stringify(body),
-                    headers: {
-                        "Content-Type": "application/json",
-                        // Authorization: `Bearer ${OPENAI_KEY}`,
-                    },
-                } : {method}
-            )
-                .then(res => res.json())
-                .then(resolve)
-                .catch(reject);
+    // Every request carries the user's token when there is one; the server identifies the
+    // customer from it. Public endpoints (menu, app data) simply ignore it.
+    static async apiRequest(method, url, body = {}) {
+        const token = await getAccessToken()
+        const headers = {}
+        if (token) headers.Authorization = `Bearer ${token}`
+
+        const hasBody = Object.keys(body).length > 0
+        if (hasBody) headers['Content-Type'] = 'application/json'
+
+        const res = await fetch(BASE_URL + url, {
+            method,
+            headers,
+            ...(hasBody? { body: JSON.stringify(body) } : {})
         })
+        return res.json()
     }
 
     static get(url) {
@@ -46,15 +57,21 @@ class APIMethods {
         return this.apiRequest('DELETE', url, data);
     }
 
-    static events(id) {
+    // SSE can't refresh its headers mid-connection, so callers pass a fresh token when
+    // (re)connecting. See useCustomerSSE.
+    static events(id, token) {
         return new EventSource(BASE_URL + ENDPOINTS.EVENTS(id), {
             headers: {
                 "Content-Type": "text/event-stream",
-                // Authorization: `Bearer ${OPENAI_KEY}`,
+                Authorization: `Bearer ${token}`
             },
             method: "GET",
             pollingInterval: 25000
         });
+    }
+
+    static getAccessToken() {
+        return getAccessToken()
     }
 }
 

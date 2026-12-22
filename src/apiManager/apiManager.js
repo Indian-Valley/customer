@@ -40,7 +40,7 @@ class ApiManager {
     }
 
     static updateCustomerAddress = (address) => {
-        return APIMethods.patch(ENDPOINTS.ADDRESS(), address);
+        return APIMethods.patch(ENDPOINTS.SPECIFIC_ADDRESS(address.id), address);
     }
 
     static deleteAddress = (customer_id, address) => {
@@ -84,8 +84,8 @@ class ApiManager {
     static validatePointsRedemption = (customer_id, points_redeemed) => {
         return APIMethods.post(ENDPOINTS.VALIDATE_POINTS_REDEMPTION(), {customer_id, points_redeemed});
     }
-    static events = (id) => {
-        return APIMethods.events(id);
+    static events = (id, token) => {
+        return APIMethods.events(id, token);
     }
 
     static getNotifications = (customer_id) => {

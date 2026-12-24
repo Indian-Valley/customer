@@ -20,6 +20,9 @@ expo-env.d.ts
 *.mobileprovision
 credentials/
 
+credentials.json
+google-services.json
+
 # Environment files (keep an .env.example with variable names only)
 .env
 .env.*

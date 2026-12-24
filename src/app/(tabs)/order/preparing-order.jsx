@@ -81,10 +81,10 @@ export default function OrderPreparingScreen() {
 
             navigation.dismiss()
             if (res?.success) {
-                navigation.navigate('/(tabs)/order/order-confirmation')
+                navigation.navigate('/order/order-confirmation')
             } else {
                 console.log('error: ', res?.error)
-                navigation.navigate('//(tabs)/order/order-error')
+                navigation.navigate('/order/order-error')
             }
         }
 

@@ -210,7 +210,8 @@ export default function CheckoutDetailsForm({ addresses, loadAddresses, loading,
 
         <Modal visible={showAddAddressModal}
                animationType="slide"
-               transparent={true}>
+               transparent={true}
+               onRequestClose={() => setShowAddAddressModal(false)}>
             <View className="flex-1">
                 <TouchableOpacity className="z-50 flex-1" onPress={() => { setShowAddAddressModal(false) }}/>
                 <View style={{ paddingBottom: insets.bottom, backgroundColor: colors.background }}

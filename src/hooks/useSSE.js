@@ -1,7 +1,10 @@
 import ApiManager from '@/src/apiManager/apiManager'
 import APIMethods from '@/src/apiManager/apiMethods'
 import { useEffect, useRef } from 'react'
-import showOrderStatusToast from '@/src/utils/toastHelper'
+import showOrderStatusToast, { showPostToast } from '@/src/utils/toastHelper'
+
+// Posts sent to all customers from the staff app.
+const POST_TYPES = ['PROMO', 'ANNOUNCEMENT', 'MENU_UPDATE', 'EVENT']
 
 const MAX_RETRY_DELAY_MS = 30_000
 
@@ -41,8 +44,8 @@ export default function useCustomerSSE(user) {
                         showOrderStatusToast(data.message)
                     }
 
-                    if (data.type === 'PROMO') {
-
+                    if (POST_TYPES.includes(data.type)) {
+                        showPostToast(data.title, data.message)
                     }
 
                 } catch (err) {

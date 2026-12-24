@@ -9,13 +9,15 @@ const defaultSettings = {
     darkMode: false,
     notificationsEnabled: true,
     notificationsOrderStatus: true,
-    notificationsOffers: true,
-    notificationsOther: true
+    // Off until the customer opts in (see usePushNotifications).
+    notificationsOffers: false,
+    notificationsOther: false
 }
 
 export function SettingsProvider({ children }) {
 
     const [settings, setSettings] = useState(defaultSettings)
+    const [settingsLoaded, setSettingsLoaded] = useState(false)
 
     const loadSettings = async () => {
         const saved = await get('appSettings')
@@ -27,9 +29,11 @@ export function SettingsProvider({ children }) {
         }
     }
 
-    const updateSetting = async (key, value) => {
+    const updateSetting = (key, value) => updateSettings({ [key]: value })
+
+    const updateSettings = async (changes) => {
         try {
-            const newSettings = { ...settings, [key]: value }
+            const newSettings = { ...settings, ...changes }
             setSettings(newSettings)
             await save('appSettings', newSettings)
         } catch (err) {
@@ -47,11 +51,11 @@ export function SettingsProvider({ children }) {
     }
 
     useEffect(() => {
-        loadSettings()
+        loadSettings().finally(() => setSettingsLoaded(true))
     }, [])
 
     return (
-        <SettingsContext.Provider value={{ settings, updateSetting, resetSettings }}>
+        <SettingsContext.Provider value={{ settings, settingsLoaded, updateSetting, updateSettings, resetSettings }}>
             {children}
         </SettingsContext.Provider>
     )

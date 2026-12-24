@@ -15,6 +15,7 @@ import {
     ActivityIndicator,
     Alert,
     Modal,
+    Platform,
     ScrollView,
     StyleSheet,
     Text,
@@ -56,8 +57,8 @@ export default function Checkout() {
 
     const dispatch = useDispatch()
 
-    const OPENING_TIME = new Date(2022, 1, 1, 17, 0, 0)
-    const CLOSING_TIME = new Date(2022, 1, 1, 22, 0, 0)
+    const OPENING_TIME = 17 * 60
+    const CLOSING_TIME = 22 * 60
     const [orderTimes, setOrderTimes] = useState([])
 
     const [SERVICE_FEE, setServiceFee] = useState(0.5)
@@ -108,41 +109,33 @@ export default function Checkout() {
         setDiscounts(discount)
     }
 
-    const formatTime = (time) => {
-        const addZero = (num) => (num < 10? '0' + num : num)
-        const hours = time.getHours()
-        const minutes = time.getMinutes()
-        return addZero(hours) + ':' + addZero(minutes)
+    // Times are kept as minutes since midnight. (Building Dates from them shifts every slot by an
+    // hour, because the UK's clock was an hour ahead of UTC for the whole of 1970.)
+    const formatTime = (totalMinutes) => {
+        const addZero = (num) => String(num).padStart(2, '0')
+        return addZero(Math.floor(totalMinutes / 60)) + ':' + addZero(totalMinutes % 60)
     }
 
     const calcOrderTimes = () => {
-        const now = new Date()
-        const hours = now.getHours()
-        const minutes = now.getMinutes()
-        const times = []
+        const date = new Date()
+        const now = date.getHours() * 60 + date.getMinutes()
 
-        let asapTime, timeStart
+        // The next 5-minute mark, plus 40 minutes to prepare
+        const earliest = (Math.floor(now / 5) + 1) * 5 + 40
 
-        if (hours > CLOSING_TIME.getHours() || (hours === CLOSING_TIME.getHours() && minutes >= CLOSING_TIME.getMinutes())) {
+        let asapTime
+        if (now >= CLOSING_TIME || now < OPENING_TIME) {
             Alert.alert(`Hey ${user?.first_names || 'there'}`, `We are currently closed, but don't worry! You can place an order, and it will be delivered after we open at ${formatTime(OPENING_TIME)}`)
-            asapTime = new Date(OPENING_TIME.getHours() * 60 + OPENING_TIME.getMinutes())
-
-        } else if (hours < OPENING_TIME.getHours() || (hours === OPENING_TIME.getHours() && minutes < OPENING_TIME.getMinutes())) {
-            Alert.alert(`Hey ${user?.first_names || 'there'}`, `We are currently closed, but don't worry! You can place an order, and it will be delivered after we open at ${formatTime(OPENING_TIME)}`)
-            asapTime = new Date(60000 * Math.max(hours * 60 + Math.floor(minutes / 5 + 8) * 5, OPENING_TIME.getHours() * 60 + OPENING_TIME.getMinutes()))
-
+            asapTime = now >= CLOSING_TIME? OPENING_TIME : Math.max(earliest, OPENING_TIME)
         } else {
-            asapTime = new Date((hours * 60 + (Math.floor(minutes / 5) + 1) * 5 + 40) * 60000)
+            asapTime = earliest
         }
 
-        timeStart = new Date(asapTime.getHours() * 3_600_000)
-        timeStart.setTime(timeStart.getTime() + (Math.floor(asapTime.getMinutes() / 30) + 1) * 900000)
+        const times = [{ label: `ASAP (approx. ${formatTime(asapTime)})`, value: formatTime(asapTime) }]
 
-        times.push({ label: `ASAP (approx. ${formatTime(asapTime)})`, value: formatTime(asapTime) })
-
-        while (timeStart.getHours() < CLOSING_TIME.getHours() || (timeStart.getHours() === CLOSING_TIME.getHours() && timeStart.getMinutes() <= CLOSING_TIME.getMinutes())) {
-            times.push({ label: formatTime(timeStart), value: formatTime(timeStart) })
-            timeStart.setTime(timeStart.getTime() + 900_000)
+        // Then every quarter of an hour after that until closing
+        for (let time = (Math.floor(asapTime / 15) + 1) * 15; time <= CLOSING_TIME; time += 15) {
+            times.push({ label: formatTime(time), value: formatTime(time) })
         }
 
         setOrderTimes(times)
@@ -166,10 +159,18 @@ export default function Checkout() {
         loadAddresses()
     }, [user?.customer_id])
 
+    // The server rejects a delivery without an address, and by then a card has been charged.
+    const needsAddress = orderType === 'Delivery' && !addresses.some(address => address.id === deliveryAddress)
+
+    const selectOrderTime = (time, isASAP) => {
+        dispatch(OrderDetails.setIsASAP(isASAP))
+        dispatch(OrderDetails.setOrderTime(time))
+    }
+
     useEffect(() => {
         const fieldsFilled = (orderPaymentMethod !== '' && orderType !== '' && orderTime !== '' && orderTime !== 'UNSELECTED')
-        setCanPlaceOrder(fieldsFilled && phoneValid)
-    }, [orderPaymentMethod, orderType, orderTime, phoneValid])
+        setCanPlaceOrder(fieldsFilled && phoneValid && !needsAddress)
+    }, [orderPaymentMethod, orderType, orderTime, phoneValid, needsAddress])
 
     // Group items and calculate totals / points
     useEffect(() => {
@@ -220,7 +221,7 @@ export default function Checkout() {
                                                      0) - discounts
         const finalTotal = Math.max(0, baseTotal - pointsDiscountValue)
         dispatch(OrderDetails.setOrderTotal(finalTotal))
-    }, [cartTotal, orderType, discounts, pointsDiscountValue])
+    }, [cartTotal, orderType, discounts, pointsDiscountValue, SERVICE_FEE, DELIVERY_FEE, MIN_DELIVERY_SPEND])
 
     const handleAddPoints = () => {
         if (pointsRedeemed + 500 <= maxPointsRedeemable) {
@@ -236,10 +237,13 @@ export default function Checkout() {
 
     const initializePaymentSheet = async () => {
         setLoading(true)
-        const {
-            paymentIntent,
-            ephemeralKey
-        } = await ApiManager.loadCheckout(user.stripe_id, cartItems, orderType === 'Delivery', pointsRedeemed)
+        const checkoutRes = await ApiManager.loadCheckout(user.stripe_id, cartItems, orderType === 'Delivery', pointsRedeemed)
+        if (!checkoutRes.success) {
+            setLoading(false)
+            Alert.alert('Payment Error', checkoutRes.error || 'Unable to start the payment. Please try again.')
+            return false
+        }
+        const { paymentIntent, ephemeralKey } = checkoutRes
 
         const { error } = await initPaymentSheet({
             merchantDisplayName: 'Indian Valley',
@@ -254,11 +258,14 @@ export default function Checkout() {
         if (error) {
             console.log('error init payment: ', error)
             setLoading(false)
+            Alert.alert('Payment Error', error.message)
+            return false
         }
+        return true
     }
 
     const openPaymentSheet = async () => {
-        await initializePaymentSheet()
+        if (!(await initializePaymentSheet())) return
         const { error } = await presentPaymentSheet()
         if (error) {
             Alert.alert('Payment Error', error.message)
@@ -277,8 +284,29 @@ export default function Checkout() {
         dispatch(OrderDetails.setServiceFee(SERVICE_FEE))
         dispatch(OrderDetails.setDiscounts(discounts))
         navigation.dismiss()
-        navigation.navigate('./preparing-order')
+        navigation.navigate('/order/preparing-order')
     }
+
+    // Staff can pause new orders. Checked when checkout opens and again before anything is paid.
+    // If the check itself fails, carry on: the server refuses paused orders before taking payment.
+    const [ordersPaused, setOrdersPaused] = useState(false)
+
+    const checkOrdersPaused = async () => {
+        try {
+            const res = await ApiManager.getAppData()
+            const accepting = res.data?.find(item => item.data === 'Accepting Orders')
+            const paused = accepting !== undefined && Number(accepting.value) === 0
+            setOrdersPaused(paused)
+            return paused
+        } catch (err) {
+            console.log('Failed to check if orders are paused', err)
+            return false
+        }
+    }
+
+    useEffect(() => {
+        checkOrdersPaused()
+    }, [])
 
     // Save a new or changed contact number to the customer's profile, which is where the
     // staff app reads it from. Returns false (and tells the user) if it couldn't be saved.
@@ -300,6 +328,14 @@ export default function Checkout() {
 
     const placeOrderPressed = async () => {
         if (!canPlaceOrder) return
+
+        setLoading(true)
+        const paused = await checkOrdersPaused()
+        setLoading(false)
+        if (paused) {
+            Alert.alert('Orders Paused', 'Sorry, we are not taking new orders at the moment. Please try again later.')
+            return
+        }
 
         if (!(await saveContactPhone())) return
 
@@ -390,9 +426,9 @@ export default function Checkout() {
                                           ]}>
                             <Text style={[textStyle, styles.rowLabel]}>Ordering for*</Text>
                             <View>
-                                {orderType === ''? (
+                                {orderType === '' || needsAddress? (
                                     <View style={[styles.requiredBadge, boxShadowLargeStyle]}>
-                                        <Text style={styles.requiredText}>SELECT</Text>
+                                        <Text style={styles.requiredText}>{needsAddress? 'SELECT ADDRESS' : 'SELECT'}</Text>
                                     </View>
                                 ) : (
                                      <Text style={[textStyle, styles.rowValue]}>{orderType}</Text>
@@ -697,6 +733,12 @@ export default function Checkout() {
                                 <Text style={[textStyle, styles.totalAmount]}>£{orderTotal.toFixed(2)}</Text>
                             </View>
 
+                            {ordersPaused && (
+                                <Text style={textStyle} className="mt-2 text-center font-semibold">
+                                    We are not taking new orders at the moment. Please try again later.
+                                </Text>
+                            )}
+
                             <View className="mt-2">
                                 <LoadingButton onPress={placeOrderPressed}
                                                loading={loading}
@@ -735,7 +777,8 @@ export default function Checkout() {
             )}
 
             {/* Order Type Modal */}
-            <Modal visible={showOrderType} animationType="slide" transparent={true}>
+            <Modal visible={showOrderType} animationType="slide" transparent={true}
+                   onRequestClose={() => setShowOrderType(false)}>
                 <View className="flex-1">
                     <TouchableOpacity className="z-50 flex-1" onPress={() => { setShowOrderType(false) }}/>
                     <View style={[
@@ -768,7 +811,8 @@ export default function Checkout() {
             </Modal>
 
             {/* Order Time Modal */}
-            <Modal visible={showOrderTime} animationType="slide" transparent={true}>
+            <Modal visible={showOrderTime} animationType="slide" transparent={true}
+                   onRequestClose={() => setShowOrderTime(false)}>
                 <View className="flex-1">
                     <TouchableOpacity className="z-50 flex-1" onPress={() => { setShowOrderTime(false) }}/>
                     <View style={[
@@ -796,22 +840,46 @@ export default function Checkout() {
                                     borderColor: colors.border + '22'
                                 }
                             ]}>
-                                <Picker selectedValue={orderTime}
-                                        prompt="Please select a time"
-                                        itemStyle={{ color: colors.text, fontSize: 16, fontWeight: '600' }}
-                                        style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}
-                                        dropdownIconColor={colors.text}
-                                        onValueChange={(itemValue, itemIndex) => {
-                                            if (itemValue !== 'UNSELECTED') {
-                                                dispatch(OrderDetails.setIsASAP(itemIndex === 1))
-                                                dispatch(OrderDetails.setOrderTime(itemValue))
-                                            }
-                                        }}>
-                                    <Picker.Item label="" value="UNSELECTED" enabled={false}/>
-                                    {orderTimes.map((time, index) => (
-                                        <Picker.Item key={index} label={time.label} value={time.value}/>
-                                    ))}
-                                </Picker>
+                                {/* Android's native picker ignores touches inside a Modal, so list the times instead */}
+                                {Platform.OS === 'android'? (
+                                    <ScrollView style={{ maxHeight: 320 }}>
+                                        {orderTimes.map((time, index) => {
+                                            const selected = time.value === orderTime
+                                            return (
+                                                <TouchableOpacity key={time.value}
+                                                                  accessibilityRole="radio"
+                                                                  accessibilityState={{ checked: selected }}
+                                                                  onPress={() => {
+                                                                      selectOrderTime(time.value, index === 0)
+                                                                      setShowOrderTime(false)
+                                                                  }}
+                                                                  style={[styles.timeRow, { borderBottomColor: colors.border + '22' }]}>
+                                                    <Text style={[textStyle, styles.rowLabel]}>{time.label}</Text>
+                                                    <Icon name={selected? 'check-circle' : 'radio-button-unchecked'}
+                                                          type="material"
+                                                          color={selected? colors.link : colors.border + '66'}
+                                                          size={22}/>
+                                                </TouchableOpacity>
+                                            )
+                                        })}
+                                    </ScrollView>
+                                ) : (
+                                    <Picker selectedValue={orderTime}
+                                            prompt="Please select a time"
+                                            itemStyle={{ color: colors.text, fontSize: 16, fontWeight: '600' }}
+                                            style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}
+                                            dropdownIconColor={colors.text}
+                                            onValueChange={(itemValue, itemIndex) => {
+                                                if (itemValue !== 'UNSELECTED') {
+                                                    selectOrderTime(itemValue, itemIndex === 1)
+                                                }
+                                            }}>
+                                        <Picker.Item label="" value="UNSELECTED" enabled={false}/>
+                                        {orderTimes.map((time, index) => (
+                                            <Picker.Item key={index} label={time.label} value={time.value}/>
+                                        ))}
+                                    </Picker>
+                                )}
                             </View>
                         </View>
                     </View>
@@ -819,7 +887,8 @@ export default function Checkout() {
             </Modal>
 
             {/* Payment Method Modal */}
-            <Modal visible={showOrderPayMethod} animationType="slide" transparent={true}>
+            <Modal visible={showOrderPayMethod} animationType="slide" transparent={true}
+                   onRequestClose={() => setShowOrderPayMethod(false)}>
                 <View className="flex-1">
                     <TouchableOpacity className="z-50 flex-1" onPress={() => { setShowOrderPayMethod(false) }}/>
                     <View style={[
@@ -1141,6 +1210,14 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         borderWidth: 1,
         overflow: 'hidden'
+    },
+    timeRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        paddingVertical: 14,
+        borderBottomWidth: 1
     },
     paymentMethodCard: {
         flexDirection: 'row',

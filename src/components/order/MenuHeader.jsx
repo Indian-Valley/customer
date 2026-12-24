@@ -32,7 +32,10 @@ export default function MenuHeader({ menu, categorySelected, setCategorySelected
 
                 {!search? (
                     <Tab value={getTabValue(categorySelected)}
-                                      onChange={(e) => setCategorySelected(menu[e].id)}
+                                      onChange={(i) => {
+                                          // Tab also reports the out-of-range "none selected" value back to us
+                                          if (menu[i]) setCategorySelected(menu[i].id)
+                                      }}
                                       scrollable
                                       disableIndicator
                                       dense

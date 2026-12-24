@@ -3,10 +3,12 @@
   "compilerOptions": {
     "strict": true,
     "allowJs": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "src/*": [
+        "./src/*"
       ]
     }
   },

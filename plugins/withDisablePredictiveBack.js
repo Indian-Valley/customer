@@ -1,4 +1,4 @@
-const { withAndroidManifest } = require('@expo/config-plugins')
+const { withAndroidManifest } = require('expo/config-plugins')
 
 // With targetSdkVersion 36, Android 16+ enables predictive back by default. React Native 0.76
 // doesn't support it, so the hardware back button bypasses React Navigation and closes the app

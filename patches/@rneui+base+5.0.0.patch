@@ -1,0 +1,13 @@
+diff --git a/node_modules/@rneui/base/dist/TabView/TabView.js b/node_modules/@rneui/base/dist/TabView/TabView.js
+index e08b6d1..000bf94 100644
+--- a/node_modules/@rneui/base/dist/TabView/TabView.js
++++ b/node_modules/@rneui/base/dist/TabView/TabView.js
+@@ -62,7 +62,7 @@ export const TabViewBase = ({ value: activeIndex = 0, children, onChange = () =>
+             setContainerWidth(layout.width);
+         } },
+         React.createElement(Animated.View, Object.assign({ testID: "RNE__TabView", style: StyleSheet.flatten([
+-                StyleSheet.absoluteFillObject,
++                StyleSheet.absoluteFill,
+                 styles.container,
+                 {
+                     width: containerWidth * childCount,

@@ -37,3 +37,13 @@ export default function showOrderStatusToast(status) {
         visibilityTime: 3000,
     });
 }
+
+export function showPostToast(title, message) {
+    Toast.show({
+        type: 'success',
+        text1: title,
+        text2: message,
+        position: 'top',
+        visibilityTime: 6000,
+    });
+}

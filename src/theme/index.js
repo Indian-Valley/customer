@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { DefaultTheme, DarkTheme } from '@react-navigation/native'
+import { DefaultTheme, DarkTheme } from 'expo-router/react-navigation'
 
 const themeColors = {
     background: '#e6e6e6',

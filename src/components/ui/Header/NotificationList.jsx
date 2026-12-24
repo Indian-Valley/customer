@@ -106,7 +106,7 @@ export function NotificationList({ notifs }) {
                                  </Text>
                                  <Text style={textStyle}
                                        className="text-xs opacity-60 leading-relaxed"
-                                       numberOfLines={2}>
+                                       numberOfLines={item.type === 'ORDER_STATUS_UPDATE'? 2 : undefined}>
                                      {item.message}
                                  </Text>
                              </View>

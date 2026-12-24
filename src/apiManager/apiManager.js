@@ -88,6 +88,14 @@ class ApiManager {
         return APIMethods.events(id, token);
     }
 
+    static registerPushToken = (details) => {
+        return APIMethods.put(ENDPOINTS.PUSH_TOKENS(), details)
+    }
+
+    static removePushToken = (token) => {
+        return APIMethods.delete(ENDPOINTS.PUSH_TOKENS(), { token })
+    }
+
     static getNotifications = (customer_id) => {
         return APIMethods.get(ENDPOINTS.NOTIFICATIONS(customer_id))
     }

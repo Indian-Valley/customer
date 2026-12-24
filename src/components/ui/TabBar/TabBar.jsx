@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 
-export default function TabBar({ state, descriptors, navigation }) {
+export default function TabBar({ state, descriptors, emitter, navigateToTab }) {
 
     const { colors, shadowStyle } = useTheme()
     const insets = useSafeAreaInsets()
@@ -29,19 +29,19 @@ export default function TabBar({ state, descriptors, navigation }) {
                                     route.name
 
                         const onPress = () => {
-                            const event = navigation.emit({
+                            const event = emitter.emit({
                                 type: 'tabPress',
                                 target: route.key,
                                 canPreventDefault: true
                             })
 
                             if (!isFocused && !event.defaultPrevented) {
-                                navigation.navigate(route.name, route.params)
+                                navigateToTab(route.key)
                             }
                         }
 
                         const onLongPress = () => {
-                            navigation.emit({
+                            emitter.emit({
                                 type: 'tabLongPress',
                                 target: route.key
                             })

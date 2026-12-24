@@ -15,7 +15,7 @@ export default function BackButton({ backPress }) {
                 navigation.back()
             } else {
                 if (navigation.canDismiss()) navigation.dismissAll()
-                navigation.replace('/')
+                navigation.replace('/home')
             }
         }
 

@@ -60,7 +60,7 @@ export default function AddressAccordion({
     return (<>
             <View className="my-2 rounded-2xl"
                   style={{ backgroundColor: colors.card }}>
-                <ListItem.Accordion containerStyle={{ backgroundColor: 'none' }}
+                <ListItem.Accordion containerStyle={{ backgroundColor: 'transparent' }}
                                     isExpanded={expanded}
                                     onPress={() => {
                                         setExpanded(!expanded)
@@ -83,7 +83,7 @@ export default function AddressAccordion({
                                         <ListItem.Content>
                                             <ListItem.Title style={textStyle}>{address.line1}</ListItem.Title>
                                             <ListItem.Subtitle style={{
-                                                fontSize: '12',
+                                                fontSize: 12,
                                                 color: colors.text
                                             }}>{address.line2?
                                                 `${address.line2}, ` :
@@ -112,7 +112,8 @@ export default function AddressAccordion({
 
             <Modal visible={showEditModal}
                    animationType="slide"
-                   transparent={true}>
+                   transparent={true}
+                   onRequestClose={() => setShowEditModal(false)}>
                 <View style={{ opacity: 0.5 }} className="w-full h-full bg-black absolute top-0 left-0"/>
 
                 <View className="w-full h-full flex-col justify-end">

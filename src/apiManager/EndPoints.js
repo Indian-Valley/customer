@@ -6,6 +6,7 @@ const ENDPOINTS = {
     CUSTOMER_SIGNUP: () => `/customer-signup`,
     DELETE_CUSTOMER: () => `/customer`,
 
+    PUSH_TOKENS: () => `/push-tokens`,
     NOTIFICATIONS: (id) => `/notifications/${id}`,
 
     ORDERS: () => `/orders`,

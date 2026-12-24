@@ -13,7 +13,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 
 import { Icon, TabView } from '@rneui/themed'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Link, useRouter } from 'expo-router'
+import { Link, useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useEffect, useState } from 'react'
 
 import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
@@ -101,6 +101,12 @@ export default function HomeScreen() {
         fetchNotifs()
         setShowNotifications(true)
     }
+
+    // Set when the app was opened by tapping a pushed post.
+    const { inbox } = useLocalSearchParams()
+    useEffect(() => {
+        if (inbox && user?.customer_id) showNotifModal()
+    }, [inbox, user?.customer_id])
 
     const isGuest = !userDataLoading && !user?.customer_id
 

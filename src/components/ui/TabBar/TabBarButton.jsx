@@ -1,7 +1,7 @@
 import { useTheme } from 'src/contexts/ThemeContext'
 import { Badge } from '@rneui/themed'
 import { useEffect } from 'react'
-import { TouchableOpacity, View, Text } from 'react-native'
+import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
 export default function TabBarButton({
@@ -40,18 +40,19 @@ export default function TabBarButton({
         <TouchableOpacity
             onPress={onPress}
             onLongPress={onLongPress}
+            accessibilityRole="tab"
+            accessibilityLabel={label}
+            accessibilityState={{ selected: isFocused }}
             style={{ flex: 1 }}>
 
             <View className="items-center mx-2 rounded-3xl">
-                {/*<Animated.View style={animatedIconStyle}>*/}
+                <Animated.View style={animatedIconStyle}>
                     {tabBarIcon({ color: isFocused? colors.link : colors.text })}
-                {/*</Animated.View>*/}
+                </Animated.View>
 
-                {/*<Animated.Text style={[{ color: isFocused? colors.link : colors.text }, animatedTextStyle]}*/}
-                {/*               className="text-center text-xs py-1">{label}</Animated.Text>*/}
-
-                <Text style={{ color: isFocused? colors.link : colors.text }}
-                               className="text-center text-xs py-1">{label}</Text>
+                <Animated.Text style={[styles.label, { color: isFocused? colors.link : colors.text }, animatedTextStyle]}>
+                    {label}
+                </Animated.Text>
 
                 {tabBarBadge? <Badge badgeStyle={tabBarBadgeStyle}
                                      value={tabBarBadge}
@@ -62,3 +63,8 @@ export default function TabBarButton({
         </TouchableOpacity>
     )
 }
+
+// Plain styles: NativeWind's className isn't applied to Reanimated components.
+const styles = StyleSheet.create({
+    label: { textAlign: 'center', fontSize: 12, lineHeight: 16, paddingVertical: 4 }
+})

@@ -59,7 +59,10 @@ export default function OrderConfirmationScreen() {
     }, [])
 
     function backToMenu() {
-        router.replace('/(tabs)')
+        // This screen is a modal in the Order tab's stack: close it before switching tab,
+        // otherwise it stays on top. This also leaves the Order tab back at the menu.
+        if (router.canDismiss()) router.dismissAll()
+        router.navigate('/home')
     }
 
     const displayTime = isASAP? `ASAP (~${orderTime})` : orderTime

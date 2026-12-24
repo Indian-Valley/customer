@@ -7,15 +7,13 @@
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "com.nexacommerceapps.indianvalley",
-    "jsEngine": "hermes",
-    "newArchEnabled": true,
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.nexacommerceapps.indianvalley",
-      "buildNumber": "1.01",
+      "buildNumber": "10",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Scan payment cards for faster checkout"
@@ -28,7 +26,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.nexacommerceapps.indianvalley",
-      "versionCode": 1
+      "versionCode": 10
     },
     "web": {
       "bundler": "metro",
@@ -38,6 +36,7 @@
     "plugins": [
       "expo-router",
       "./plugins/withDisablePredictiveBack",
+      "./plugins/withoutReleaseLint",
       [
         "expo-splash-screen",
         {
@@ -72,12 +71,24 @@
       [
         "expo-build-properties",
         {
+          "ios": {
+            "useFrameworks": "dynamic"
+          },
           "android": {
-            "compileSdkVersion": 36,
-            "targetSdkVersion": 36
+            "targetSdkVersion": 36,
+            "extraProguardRules": "-dontwarn com.stripe.android.pushProvisioning.**\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
           }
         }
-      ]
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1B5E20"
+        }
+      ],
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
@@ -89,9 +100,6 @@
       "eas": {
         "projectId": "2f696299-6c1e-4d9e-a27d-739f12069a3d"
       }
-    },
-    "splash": {
-      "image": "./assets/images/logos/logo-wide.png"
     }
   }
 }

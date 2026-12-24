@@ -7,6 +7,7 @@ import { ThemeProvider } from '@/src/contexts/ThemeContext'
 import useAuthListener from '@/src/hooks/useAuthListener'
 
 import useAppBootstrap from '@/src/hooks/useBootstrapApp'
+import usePushNotifications from '@/src/hooks/usePushNotifications'
 import useCustomerSSE from '@/src/hooks/useSSE'
 
 import { store } from '@/src/store'
@@ -23,7 +24,7 @@ const pkg = require('@/package.json')
 
 export const unstable_settings = {
     // Ensure any route can link back to `/`
-    initialRouteName: 'index'
+    anchor: 'index'
 }
 
 export default function _layout() {
@@ -61,6 +62,7 @@ function MainLayout() {
 
     useAuthListener()
     useCustomerSSE(user)
+    usePushNotifications(user)
 
     return (<>
         <Stack screenOptions={{ headerShown: false }}>

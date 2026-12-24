@@ -16,7 +16,8 @@ export default function CustomModal({ title, showModal, setShowModal, children }
             <View style={{ opacity: 0.6 }} className="w-full h-full bg-black absolute z-40 top-0 left-0"/>
         )}
 
-        <Modal visible={showModal} animationType="slide" className="z-50" transparent={true}>
+        <Modal visible={showModal} animationType="slide" className="z-50" transparent={true}
+               onRequestClose={() => setShowModal(false)}>
             <View className="flex-1">
                 <TouchableOpacity className=" flex-1 " onPress={() => { setShowModal(false) }}/>
 

@@ -1,3 +1,4 @@
+import { unregisterFromPush } from '@/src/utils/pushNotifications'
 import ApiManager from '@/src/apiManager/apiManager'
 import Header from '../../../../components/ui/Header/Header'
 import { MenuRow, SectionLabel } from '@/src/components/settings/MenuRow'
@@ -34,6 +35,7 @@ export default function AccountScreen() {
 
     const handleLogout = async () => {
         setLoading(true)
+        await unregisterFromPush()
         const { error } = await supabase.auth.signOut()
         if (error) {
             Alert.alert('Logout', 'Error signing out')

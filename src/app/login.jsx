@@ -9,10 +9,13 @@ import { useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
 
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 
 export default function LoginScreen() {
     const { colors, textStyle, backgroundStyle, insetShadowStyle, boxShadowSmallStyle } = useTheme()
+
+    const insets = useSafeAreaInsets()
 
     const emailRef = useRef('')
     const passwordRef = useRef('')
@@ -97,7 +100,7 @@ export default function LoginScreen() {
 
             </ScrollView>
 
-            <View className="mt-auto px-4">
+            <View className="mt-auto px-4" style={{ paddingBottom: insets.bottom }}>
 
                 <View className="flex-row items-center justify-center pb-4">
                     <Text style={{ color: colors.text }}>

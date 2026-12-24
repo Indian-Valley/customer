@@ -38,3 +38,11 @@ Thumbs.db
 # Metro / TypeScript caches
 .metro-health-check*
 *.tsbuildinfo
+
+# Store builds
+/builds
+*.aab
+*.ipa
+
+# Machine-specific Android SDK path
+local.properties

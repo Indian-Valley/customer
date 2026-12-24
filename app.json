@@ -13,7 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.nexacommerceapps.indianvalley",
-      "buildNumber": "10",
+      "buildNumber": "11",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSCameraUsageDescription": "Scan payment cards for faster checkout"
@@ -26,7 +26,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.nexacommerceapps.indianvalley",
-      "versionCode": 10
+      "versionCode": 11
     },
     "web": {
       "bundler": "metro",

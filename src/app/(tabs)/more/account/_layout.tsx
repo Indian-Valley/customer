@@ -8,12 +8,11 @@ export const unstable_settings = {
 export default function AccountLayout() {
 
     return (
-        <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" options={{ animation: 'slide_from_right', title: 'Account' }}/>
-            <Stack.Screen name="edit-data" options={{ animation: 'slide_from_right', title: 'Edit Data' }}/>
-            <Stack.Screen name="change-password" options={{ animation: 'slide_from_right', title: 'Change Password' }}/>
-            <Stack.Screen name="delivery-address" options={{ animation: 'slide_from_right', title: 'Addresses' }}/>
-
+        <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+            <Stack.Screen name="index" options={{ title: 'Account' }}/>
+            <Stack.Screen name="edit-data" options={{ title: 'Personal details' }}/>
+            <Stack.Screen name="change-password" options={{ title: 'Change password' }}/>
+            <Stack.Screen name="delivery-address" options={{ title: 'Delivery addresses' }}/>
         </Stack>
     )
 }

@@ -1,87 +1,69 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import Header from '../../../components/ui/Header/Header'
+import { Empty, Loading } from '@/src/components/ui/Feedback'
+import Group from '@/src/components/ui/Group'
+import Row from '@/src/components/ui/Row'
+import Screen from '@/src/components/ui/Screen'
+import Text from '@/src/components/ui/Text'
 import { useAuth } from '@/src/contexts/AuthContexts'
-import { useTheme } from '@/src/contexts/ThemeContext'
-import { Icon } from '@rneui/themed'
+import { formatDay } from '@/src/utils/formatter'
 
-import { useEffect, useState } from 'react'
-import { ActivityIndicator, Text, View } from 'react-native'
+import { useRouter } from 'expo-router'
+import { useCallback, useEffect, useState } from 'react'
+import { StyleSheet } from 'react-native'
 
-export default function PointsTransactionsScreen() {
-
-    const [transactions, setTransactions] = useState([])
-
-    const [loading, setLoading] = useState(false)
-
-    const { colors, textStyle, backgroundStyle } = useTheme()
+export default function PointsHistoryScreen() {
 
     const { user } = useAuth()
+    const customerId = user?.customer_id
+    const router = useRouter()
 
-    const shortenDate = (date) => {
-        const d = new Date(date)
-        return d.toLocaleDateString()
-    }
+    const [transactions, setTransactions] = useState(null) // null until loaded
+    const [failed, setFailed] = useState(false)
 
-    async function fetchTransactions() {
-        setLoading(true)
-
-        const res = await ApiManager.getPointsTransactions(user.customer_id)
-        if (res.success) {
+    const load = useCallback(async () => {
+        if (!customerId) return
+        setFailed(false)
+        try {
+            const res = await ApiManager.getPointsTransactions(customerId)
+            if (!res.success) throw new Error(res.error)
             setTransactions(res.data)
-        } else {
-            console.log('error: ', res)
+        } catch (err) {
+            console.log('Failed to load points', err)
+            setFailed(true)
         }
+    }, [customerId])
 
-        setLoading(false)
-    }
-
-    useEffect(() => {
-        fetchTransactions()
-    }, [])
+    useEffect(() => { load() }, [load])
 
     return (
-        <View style={backgroundStyle} className="flex-1">
-            <Header title="Points Transactions" hasBack={true} useSafeArea={true}/>
-
-            {loading? (
-                <View className="flex-1 items-center">
-                    <ActivityIndicator className="p-4 m-4"/>
-                </View>
+        <Screen title="Points history" hasBack>
+            {failed? (
+                <Empty icon="wifi-off" title="We couldn't load your points" action={{ title: 'Try again', onPress: load }}/>
+            ) : transactions === null? (
+                <Loading/>
+            ) : transactions.length === 0? (
+                <Empty icon="star-outline"
+                       title="No points yet"
+                       text="You'll earn 10 points for every £1 you spend in the app."
+                       action={{ title: 'Order now', onPress: () => router.navigate('/order') }}/>
             ) : (
-                 <View>
-                     {transactions.length > 0? (
-                         <View key={-1} style={{ backgroundColor: colors.card }}
-                               className="mt-4 border-y-2 border-gray-500">
-                             <View className="p-4 flex-row justify-between items-center border-b border-gray-500">
-                                 <Text style={textStyle} className="font-bold">Date</Text>
-                                 <Text style={textStyle} className="font-bold">Description</Text>
-                                 <Text style={textStyle} className="font-bold">Amount</Text>
-                             </View>
-
-                             {transactions.map((transaction, index) => (
-                                 <View key={transaction.id}>
-                                     <View className="p-4 flex-row justify-between items-center m-2 rounded-2xl"
-                                           style={{ backgroundColor: colors.background + '44' }}>
-                                         <Text style={textStyle} className="w-1/4"
-                                               numberOfLines={1}>{shortenDate(transaction.time).trim()}</Text>
-                                         <Text style={textStyle} className="px-2 w-1/2">{transaction.description}</Text>
-                                         <Text style={textStyle}
-                                               className="pl-2 w-1/4 text-right">{transaction.amount} points</Text>
-                                     </View>
-                                 </View>
-                             ))}
-                         </View>
-                     ) : (
-                          <View className="p-6 m-2 flex-col gap-6 items-center">
-
-                              <Icon name="search" size={32} color={colors.text}/>
-                              <Text style={textStyle} className="font-bold text-lg">No points history!</Text>
-                              <Text style={textStyle} className="opacity-70 text-center">Place an order to earn
-                                  points!{'\n'}Points can be redeemed at checkout for a discount!</Text>
-                          </View>
-                      )}
-                 </View>
-             )}
-        </View>
+                <Group>
+                    {transactions.map(({ id, amount, description, time }) => (
+                        <Row key={id}
+                             icon={amount > 0? 'plus' : 'gift-outline'}
+                             tone={amount > 0? 'accent' : 'gold'}
+                             title={description}
+                             subtitle={formatDay(time)}
+                             right={<Text variant="label" tone={amount > 0? 'accent' : 'gold'} style={styles.amount}>
+                                 {amount > 0? '+' : '−'}{Math.abs(amount)}
+                             </Text>}/>
+                    ))}
+                </Group>
+            )}
+        </Screen>
     )
 }
+
+const styles = StyleSheet.create({
+    amount: { fontVariant: ['tabular-nums'] }
+})

@@ -8,6 +8,7 @@ const ENDPOINTS = {
 
     PUSH_TOKENS: () => `/push-tokens`,
     NOTIFICATIONS: (id) => `/notifications/${id}`,
+    NOTIFICATION_PREFERENCES: () => `/notification-preferences`,
 
     ORDERS: () => `/orders`,
     SPECIFIC_ORDER: (id) => `/orders/${id}`,

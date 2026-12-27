@@ -1,135 +1,100 @@
-import Header from '../../../components/ui/Header/Header'
-import { MenuRow, SectionLabel } from '@/src/components/settings/MenuRow'
+import SignInButtons from '@/src/components/auth/SignInButtons'
+import Card from '@/src/components/ui/Card'
+import Group from '@/src/components/ui/Group'
+import Icon from '@/src/components/ui/Icon'
+import Row from '@/src/components/ui/Row'
+import Screen from '@/src/components/ui/Screen'
+import Text from '@/src/components/ui/Text'
 import { info } from '@/src/constants'
 import { useAuth } from '@/src/contexts/AuthContexts'
+import { useLayout, WIDE_PAGE } from '@/src/contexts/LayoutContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { Icon } from '@rneui/themed'
+import { callRestaurant, emailRestaurant, openLink } from '@/src/utils/links'
 
 import { useRouter } from 'expo-router'
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 
 const pkg = require('@/package.json')
 
-
-// ── Section label ──────────────────────────────────────────────────────────
-
-
 export default function MoreScreen() {
 
-    const navigation = useRouter()
-    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
+    const router = useRouter()
+    const { wide } = useLayout()
     const { user } = useAuth()
     const isGuest = !user?.customer_id
 
+    const you = (<>
+        {isGuest? (
+            <Card icon="account-outline" title="Sign in" subtitle="Track your orders and earn rewards">
+                <SignInButtons/>
+            </Card>
+        ) : <Profile user={user}/>}
+        <Group title="Orders and rewards">
+            <Row icon="history" title="Order history" subtitle="See past orders and order them again" onPress={() => isGuest? router.push('/login') : router.navigate('/more/order-history')}/>
+            <Row icon="star-circle" tone="gold" title="Offers and rewards" subtitle="Earn points on every order" onPress={() => router.navigate('/offers')}/>
+        </Group>
+        <Group title="App">
+            <Row icon="cog-outline" title="Settings" subtitle="Appearance and notifications" onPress={() => router.navigate('/more/settings')}/>
+        </Group>
+    </>)
+
+    const us = (<>
+        <Group title="Get in touch">
+            <Row icon="phone-outline" title="Call us" subtitle={info.phone} external onPress={callRestaurant}/>
+            <Row icon="message-text-outline" title="Send feedback" subtitle="Tell us how we did" external onPress={() => emailRestaurant('Feedback')}/>
+            <Row icon="star-outline" title="Rate us" subtitle="Leave a review on Google" external onPress={() => openLink(info.reviewLink)}/>
+        </Group>
+        <Group title="Legal">
+            <Row icon="shield-check-outline" title="Privacy policy" external onPress={() => openLink(info.privacyPolicy)}/>
+            <Row icon="file-document-outline" title="Terms and conditions" external onPress={() => openLink(info.termsAndConditions)}/>
+        </Group>
+    </>)
+
     return (
-        <View style={backgroundStyle} className="flex-1">
-            <Header title="More" showAccount={true}/>
-
-            <ScrollView showsVerticalScrollIndicator={false}
-                        contentContainerStyle={{ paddingBottom: 40 }}>
-
-                {/* ── Account & Settings ── */}
-                <View>
-                    <SectionLabel label="SETTINGS" colors={colors}/>
-                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
-                        <MenuRow icon="person-outline"
-                                 label={isGuest? 'Log In or Sign Up' : 'Account'}
-                                 subtitle={isGuest? 'Order, track deliveries & earn rewards' : 'Manage your profile & details'}
-                                 onPress={() => isGuest? navigation.push('/login') : navigation.navigate('/more/account')}
-                                 colors={colors}
-                                 textStyle={textStyle}/>
-                        <MenuRow icon="settings"
-                                 label="App Settings"
-                                 subtitle="Theme, notifications & more"
-                                 onPress={() => navigation.push('/more/settings')}
-                                 colors={colors}
-                                 textStyle={textStyle}/>
-                    </View>
+        <Screen title="More" maxWidth={wide? WIDE_PAGE : 640} contentStyle={styles.page}>
+            {wide? (
+                <View style={styles.columns}>
+                    <View style={styles.column}>{you}</View>
+                    <View style={styles.column}>{us}</View>
                 </View>
+            ) : (<>{you}{us}</>)}
+            <Text variant="caption" center>{info.title} · Version {pkg.version} · © {info.year}</Text>
+        </Screen>
+    )
+}
 
-                {/* ── Orders & Rewards ── */}
-                <View>
-                    <SectionLabel label="ORDERS & REWARDS" colors={colors}/>
-                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
-                        <MenuRow icon="history"
-                                 label="Order History"
-                                 subtitle="View & reorder past meals"
-                                 onPress={() => isGuest? navigation.push('/login') : navigation.navigate('/more/order-history')}
-                                 colors={colors}
-                                 textStyle={textStyle}/>
-                        <MenuRow icon="emoji-events"
-                                 label="Rewards Program"
-                                 subtitle="Earn points on every order"
-                                 onPress={() => navigation.navigate('/offers')}
-                                 colors={colors}
-                                 textStyle={textStyle}/>
-                    </View>
-                </View>
+function Profile({ user }) {
 
-                {/* ── About & Legal ── */}
-                <View>
-                    <SectionLabel label="ABOUT & LEGAL" colors={colors}/>
-                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
-                        <MenuRow icon="star-outline"
-                                 label="Rate Us"
-                                 subtitle="Love Indian Valley? Let us know!"
-                                 onPress={() => {Linking.openURL(info.reviewLink)}}
-                                 colors={colors}
-                                 textStyle={textStyle}
-                                 trailing={<Icon name="open-in-new" type="material" size={18} color={colors.border}/>}/>
-                        <MenuRow
-                            icon="rate-review"
-                            label="Leave Feedback"
-                            subtitle="Help us improve your experience"
-                            onPress={() => Linking.openURL(`mailto:${info.email}?subject=Feedback&body=Description`)}
-                            colors={colors}
-                            textStyle={textStyle}
-                        />
-                        <MenuRow
-                            icon="shield"
-                            iconType="feather"
-                            label="Privacy Policy"
-                            onPress={() => {Linking.openURL(info.privacyPolicy)}}
-                            colors={colors}
-                            textStyle={textStyle}
-                            trailing={<Icon name="open-in-new" type="material" size={18} color={colors.border}/>}
-                        />
-                        <MenuRow
-                            icon="file-text"
-                            iconType="feather"
-                            label="Terms & Conditions"
-                            onPress={() => {Linking.openURL(info.termsAndConditions)}}
-                            colors={colors}
-                            textStyle={textStyle}
-                            trailing={<Icon name="open-in-new" type="material" size={18} color={colors.border}/>}
-                        />
-                    </View>
-                </View>
+    const router = useRouter()
+    const { colors, cardStyle } = useTheme()
 
-                {/* ── Version ── */}
-                <View>
-                    <Text style={[styles.versionText, { color: colors.defaultText }]}>
-                        {info.title} • v{pkg.version} • © {info.year}
-                    </Text>
-                </View>
+    const names = [user.first_names, user.last_name].filter(Boolean)
+    const initials = names.map(name => name.trim()[0]).join('').toUpperCase()
 
-            </ScrollView>
-        </View>
+    return (
+        <Pressable onPress={() => router.navigate('/more/account')}
+                   accessibilityRole="button"
+                   accessibilityLabel="Your account"
+                   style={({ pressed }) => [cardStyle, styles.profile, { opacity: pressed? 0.6 : 1 }]}>
+            <View style={[styles.avatar, { backgroundColor: colors.link }]}>
+                <Text variant="title" tone="onFill" maxFontSizeMultiplier={1}>{initials || '?'}</Text>
+            </View>
+            <View style={styles.fill}>
+                <Text variant="heading" numberOfLines={1}>{names.join(' ') || 'Your account'}</Text>
+                <Text variant="small" numberOfLines={1}>{user.email}</Text>
+                <Text variant="small" tone="accent" style={styles.manage}>Manage your account</Text>
+            </View>
+            <Icon name="chevron-right" color={colors.muted}/>
+        </Pressable>
     )
 }
 
 const styles = StyleSheet.create({
-    card: {
-        marginHorizontal: 16,
-        borderRadius: 20,
-        overflow: 'hidden'
-    },
-
-    // Version
-    versionText: {
-        fontSize: 12,
-        textAlign: 'center',
-        marginTop: 28,
-        opacity: 0.5
-    }
+    fill: { flex: 1 },
+    page: { gap: 24 },
+    columns: { flexDirection: 'row', gap: 24 },
+    column: { flex: 1, gap: 24 },
+    profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+    avatar: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+    manage: { marginTop: 2, fontWeight: '600' }
 })

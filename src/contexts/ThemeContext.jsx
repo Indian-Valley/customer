@@ -1,44 +1,30 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { Appearance } from 'react-native'
 import { useSettings } from '@/src/contexts/SettingsContext'
 import { darkTheme, lightTheme } from '@/src/theme'
-
+import { createContext, useContext, useEffect } from 'react'
+import { Appearance, useColorScheme } from 'react-native'
 
 const ThemeContext = createContext()
 
 export function ThemeProvider({ children }) {
 
-    const [theme, setTheme] = useState(Appearance.getColorScheme())
+    const { settings: { followSystemTheme, darkMode } } = useSettings()
+    const deviceScheme = useColorScheme()
 
-    const { settings } = useSettings()
-
+    // Passed on to the device, so that its keyboard, alerts and buttons match a theme chosen here.
     useEffect(() => {
-        const listener = Appearance.addChangeListener(({ colorScheme }) => {
-            if (settings.followSystemTheme) setTheme(colorScheme);
-        });
+        Appearance.setColorScheme(followSystemTheme? 'auto' : darkMode? 'dark' : 'light')
+    }, [followSystemTheme, darkMode])
 
-        return () => listener.remove();
-    }, [settings.followSystemTheme]);
-
-    useEffect(() => {
-        if (settings.followSystemTheme) {
-            setTheme(Appearance.getColorScheme());
-        } else {
-            if (settings.darkMode) {
-                setTheme('dark');
-            } else {
-                setTheme('light');
-            }
-        }
-    }, [settings.darkMode, settings.followSystemTheme]);
+    const isDark = followSystemTheme? deviceScheme === 'dark' : darkMode
+    const theme = isDark? darkTheme : lightTheme
 
     return (
-        <ThemeContext.Provider value={ (theme==='dark')? darkTheme : lightTheme }>
+        <ThemeContext.Provider value={theme}>
             {children}
         </ThemeContext.Provider>
-    );
+    )
 }
 
 export function useTheme() {
-    return useContext(ThemeContext);
+    return useContext(ThemeContext)
 }

@@ -1,205 +1,92 @@
 import ApiManager from '@/src/apiManager/apiManager'
+import Button from '@/src/components/ui/Button'
+import Card from '@/src/components/ui/Card'
+import Field from '@/src/components/ui/Field'
+import Screen from '@/src/components/ui/Screen'
 import { useAuth } from '@/src/contexts/AuthContexts'
-import { useTheme } from '@/src/contexts/ThemeContext'
-import { Divider, ListItem } from '@rneui/themed'
+import { isValidPhone, normalisePhone } from '@/src/utils/phone'
+
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import Header from '../../../../components/ui/Header/Header'
+import { Alert, StyleSheet, View } from 'react-native'
+import Toast from 'react-native-toast-message'
 
-function InputRow({ name, val, onValChange, textStyle, colors, inputProps }) {
-    return (
-        <View className="flex-row w-full p-4 items-start">
-            <Text style={textStyle} className="pr-4">{name}</Text>
-            <TextInput placeholder={`Enter ${name}...`}
-                       value={val}
-                       placeholderTextColor={colors.defaultText}
-                       onChangeText={onValChange}
-                       style={textStyle}
-                       {...inputProps}/>
-        </View>)
-}
+const tidyName = name => name.trim().replace(/\s+/g, ' ')
 
-export default function EditDataScreen() {
+export default function EditDetailsScreen() {
 
-    const navigation = useRouter()
-    const { user, userDataLoading, updateUserData } = useAuth()
+    const router = useRouter()
+    const { user, updateUserData } = useAuth()
 
-    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
+    const saved = { first: user?.first_names ?? '', last: user?.last_name ?? '', phone: user?.tel ?? '' }
 
-    const [loading, setLoading] = useState(false)
+    const [values, setValues] = useState(saved)
+    const [errors, setErrors] = useState({})
+    const [saving, setSaving] = useState(false)
 
-    const [firstNameVal, setFirstNameVal] = useState(user.first_names)
-    const [lastNameVal, setLastNameVal] = useState(user.last_name)
-    const [emailVal, setEmailVal] = useState(user.email)
-    const [phoneVal, setPhoneVal] = useState(user.tel)
+    const changed = Object.keys(saved).some(name => values[name] !== saved[name])
 
-    const [changedFirstName, setChangedFirstName] = useState(false)
-    const [changedLastName, setChangedLastName] = useState(false)
-    const [changedEmail, setChangedEmail] = useState(false)
-    const [changedPhone, setChangedPhone] = useState(false)
-
-    const onSubmit = () => {
-        setLoading(true)
-        let error = false
-
-        if (changedFirstName) {
-            const fn = firstNameVal.trim().replaceAll(/[^a-zA-Z.\-\s]/g, '')
-            setFirstNameVal(fn)
-            if (fn.length === 0) {
-                error = true
-                Alert.alert('Error', 'Please enter a valid first name')
-            }
+    const field = name => ({
+        value: values[name],
+        error: errors[name],
+        onChangeText: text => {
+            setValues(current => ({ ...current, [name]: text }))
+            setErrors(current => ({ ...current, [name]: undefined }))
         }
-        if (changedLastName) {
-            const ln = lastNameVal.trim().replaceAll(/[^a-zA-Z.\-\s]/g, '')
-            setLastNameVal(ln)
-            if (ln.length === 0) {
-                error = true
-                Alert.alert('Error', 'Please enter a valid last name')
-            }
+    })
+
+    const save = async () => {
+        const first = tidyName(values.first), last = tidyName(values.last), phone = normalisePhone(values.phone)
+
+        const problems = {}
+        if (!/\p{L}/u.test(first)) problems.first = 'Enter your first name'
+        if (!/\p{L}/u.test(last)) problems.last = 'Enter your last name'
+        if (phone && !isValidPhone(phone)) problems.phone = 'Enter a UK phone number, or leave it empty'
+        setErrors(problems)
+        if (Object.keys(problems).length > 0) return
+
+        setSaving(true)
+        try {
+            const res = await ApiManager.updateCustomerDetails(user.customer_id, { first_names: first, last_name: last, tel: phone })
+            if (!res.success) throw new Error(res.error)
+            updateUserData({ first_names: res.data.first_names, last_name: res.data.last_name, tel: res.data.tel })
+            Toast.show({ type: 'success', text1: 'Details saved' })
+            router.back()
+        } catch (err) {
+            console.log('Failed to save details', err)
+            Alert.alert('Personal details', 'We couldn\'t save your changes. Please try again.')
+        } finally {
+            setSaving(false)
         }
-        if (changedPhone) {
-            const pn = phoneVal.trim().replaceAll(/[^0-9\+]/g, '')
-            setPhoneVal(pn)
-            if (pn.length === 0) {
-                error = true
-                Alert.alert('Error', 'Please enter a valid phone number')
-            }
-        }
-
-        if (error) {return}
-
-        const submitData = async () => {
-
-            const res = await ApiManager.updateCustomerDetails(user.customer_id, {
-                first_names: firstNameVal,
-                last_name: lastNameVal,
-                tel: phoneVal
-            })
-
-            if (res) {
-                if (res.success) {
-                    updateUserData(res.data)
-                }
-                setLoading(false)
-                navigation.back()
-            } else {
-                setLoading(false)
-                Alert.alert('Error', 'Failed to update details. Please try again later.')
-            }
-        }
-        submitData()
-    }
-    const onDiscard = () => {
-        setChangedFirstName(false)
-        setChangedLastName(false)
-        setChangedEmail(false)
-        setChangedPhone(false)
-
-        setFirstNameVal(user.first_names)
-        setLastNameVal(user.last_name)
-        setEmailVal(user.email)
-        setPhoneVal(user.tel)
-
-        navigation.back()
     }
 
-    const backPress = (e) => {
-        if (loading || userDataLoading) {
+    const back = () => {
+        if (saving) return
+        if (!changed) {
+            router.back()
             return
         }
-        if (changedFirstName || changedLastName || changedEmail || changedPhone) {
-            Alert.alert('Confirm', 'Do you want to save your changes?', [
-                {
-                    text: 'Save Changes',
-                    onPress: onSubmit,
-                    style: 'default'
-                }, {
-                    text: 'Discard Changes',
-                    onPress: onDiscard,
-                    style: 'destructive'
-                }
-            ])
-        } else {
-            navigation.back()
-        }
+        Alert.alert('Save your changes?', undefined, [
+            { text: 'Discard', style: 'destructive', onPress: () => router.back() },
+            { text: 'Save', onPress: save }
+        ])
     }
 
-
     return (
-        <View style={backgroundStyle} className="flex-1">
-            <Header hasBack={true}
-                    backPress={backPress}
-                    useSafeArea={true} title="Your Details"/>
-
-            {userDataLoading || loading? (
-                <ActivityIndicator className="m-4" size="large"/>
-            ) : (
-                 <ScrollView>
-
-                     {userDataLoading? (
-                         <View className={'flex-row justify-center bottom-2 rounded-3xl mx-auto py-4'}>
-                             <ActivityIndicator className="m-4"
-                                                size="large"/>
-                         </View>
-                     ) : (<>
-                         <View className="mt-4">
-
-                             <View className="mx-4 mt-4 p-2 rounded-3xl"
-                                   style={[{ backgroundColor: colors.card }, boxShadowStyle]}>
-                                 <InputRow name="First Name"
-                                           val={firstNameVal}
-                                           textStyle={textStyle}
-                                           colors={colors}
-                                           onValChange={(text) => {
-                                               setChangedFirstName(true)
-                                               setFirstNameVal(text)
-                                           }}/>
-                                 <Divider inset={true} insetType="left"/>
-                                 <InputRow name="Last Name"
-                                           val={lastNameVal}
-                                           textStyle={textStyle}
-                                           colors={colors}
-                                           onValChange={(text) => {
-                                               setChangedLastName(true)
-                                               setLastNameVal(text)
-                                           }}/>
-                             </View>
-
-                             <View className="mx-4 mt-4 p-2 rounded-3xl"
-                                   style={[{ backgroundColor: colors.card }, boxShadowStyle]}>
-                                 <InputRow name="Contact Number"
-                                           val={phoneVal}
-                                           textStyle={textStyle}
-                                           colors={colors}
-                                           inputProps={{ keyboardType: 'phone-pad' }}
-                                           onValChange={(text) => {
-                                               setChangedPhone(true)
-                                               setPhoneVal(text)
-                                           }}/>
-                             </View>
-
-                             <View className="mx-4 mt-4 p-2 rounded-3xl"
-                                   style={[{ backgroundColor: colors.card }, boxShadowStyle]}>
-                                 <InputRow name="Email"
-                                           val={emailVal}
-                                           textStyle={textStyle}
-                                           colors={colors}
-                                           inputProps={{ readOnly: true, style: {color: colors.text+'77'} }}
-                                           onValChange={(text) => {
-                                               setChangedEmail(true)
-                                               setEmailVal(text)
-                                           }}/>
-                             </View>
-
-                         </View>
-                     </>)}
-
-                 </ScrollView>
-             )}
-
-
-        </View>
+        <Screen title="Personal details" hasBack backPress={back}>
+            <Card>
+                <View style={styles.form}>
+                    <Field label="First name" autoComplete="given-name" textContentType="givenName" autoCapitalize="words" {...field('first')}/>
+                    <Field label="Last name" autoComplete="family-name" textContentType="familyName" autoCapitalize="words" {...field('last')}/>
+                    <Field label="Phone number" keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" placeholder="07700 900123" {...field('phone')}/>
+                    <Field label="Email" value={user?.email ?? ''} readOnly hint="Your email is what you log in with, so it can't be changed here."/>
+                </View>
+            </Card>
+            <Button title="Save changes" disabled={!changed} loading={saving} onPress={save}/>
+        </Screen>
     )
 }
+
+const styles = StyleSheet.create({
+    form: { gap: 16 }
+})

@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSelector, createSlice } from '@reduxjs/toolkit'
 
 const initialState = {
     items: []
@@ -10,6 +10,12 @@ export const cartSlice = createSlice({
     reducers: {
         addToCart: (state, action) => {
             state.items = [...state.items, action.payload]
+        },
+        addAllToCart: (state, action) => {
+            state.items = [...state.items, ...action.payload]
+        },
+        replaceCart: (state, action) => {
+            state.items = action.payload
         },
         removeFromCart: (state, action) => {
             let index = state.items.findIndex(item => item.id === action.payload.id)
@@ -26,14 +32,24 @@ export const cartSlice = createSlice({
 })
 
 export const {
+    addAllToCart,
     addToCart,
     emptyCart,
-    removeFromCart
+    removeFromCart,
+    replaceCart
 } = cartSlice.actions;
 
 export const selectCartItems = state=>state.cart.items;
 export const numCartItems = state=>state.cart.items.length;
 export const numCartItemsById = (state, id)=>state.cart.items.filter(item=> item.id === id).length;
+// One line per dish: { id, name, price, quantity }. Grouped by id, as two dishes can share a name.
+export const selectCartLines = createSelector([selectCartItems], items => {
+    const lines = new Map()
+    for (const item of items) {
+        lines.set(item.id, { ...item, quantity: (lines.get(item.id)?.quantity ?? 0) + 1 })
+    }
+    return [...lines.values()]
+});
 export const selectCartTotal = state=>state.cart.items.reduce((total, item)=> total + item.price, 0);
 
 

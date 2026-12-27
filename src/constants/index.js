@@ -23,10 +23,11 @@ export const info = {
         lng: 0.1052765
     },
     year: 2026,
-    phone: "020 8300 9099",
-    phone2: "020 8300 8088",
+    // The spaces don't break, so a number never ends up split over two lines.
+    phone: "020\u00a08300\u00a09099",
+    phone2: "020\u00a08300\u00a08088",
     title: "Indian Valley",
-    description: "Indian Cuisine in the heart of Orpington, with an unrivaled range of flavorful, authentic, and imaginative dishes.",
+    description: "Indian Cuisine in the heart of Orpington, with an unrivalled range of flavourful, authentic and imaginative dishes.",
     openingHoursDescription: "Open Every Day: 5pm - 10:30pm",
     website: 'https://www.indianvalley.co.uk',
     email: "indianvalleyorpington@gmail.com",
@@ -40,3 +41,6 @@ export const info = {
 
 
 }
+
+/** Where a bank sends customers once they've approved a payment. See app/+native-intent.js. */
+export const PAYMENT_RETURN_URL = 'com.nexacommerceapps.indianvalley://payment-return'

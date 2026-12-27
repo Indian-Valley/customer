@@ -1,17 +1,21 @@
-import { Stack } from 'expo-router';
+import { useAuth } from '@/src/contexts/AuthContexts'
+import { Stack } from 'expo-router'
 
 export const unstable_settings = {
     // Ensure any route can link back to `/`
-    anchor: 'index',
-};
+    anchor: 'index'
+}
 
 export default function OffersLayout() {
 
-    return (
-        <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="index" options={{ title: "Offers"}}/>
-            <Stack.Screen name="transactions" options={{ animation: 'slide_from_bottom', title: "Points Transactions"}}/>
+    const { user } = useAuth()
 
+    return (
+        <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+            <Stack.Screen name="index" options={{ title: 'Offers' }}/>
+            <Stack.Protected guard={user !== null}>
+                <Stack.Screen name="transactions" options={{ title: 'Points history' }}/>
+            </Stack.Protected>
         </Stack>
-    );
+    )
 }

@@ -18,6 +18,23 @@ export default function useAuthListener() {
     const pathnameRef = useRef(pathname)
     pathnameRef.current = pathname
 
+    const loadCustomer = async authUser => {
+        setUserDataLoading(true)
+        try {
+            const res = await ApiManager.getCustomerDetails(authUser.id)
+            if (!res.success) throw new Error(res.error)
+            setUserData({ ...res.data, ...authUser, customer_id: res.data.id })
+        } catch (err) {
+            console.log('Failed to load the customer', err)
+            Alert.alert('We couldn\'t load your account', 'Please check your connection and try again.', [
+                { text: 'Not now', style: 'cancel' },
+                { text: 'Try again', onPress: () => loadCustomer(authUser) }
+            ])
+        } finally {
+            setUserDataLoading(false)
+        }
+    }
+
     useEffect(() => {
         const { data: listener } = supabase.auth.onAuthStateChange(
 
@@ -36,18 +53,8 @@ export default function useAuthListener() {
                     }
                 } else if (_event === 'INITIAL_SESSION' || _event === 'SIGNED_IN') {
 
-                    setUserDataLoading(true)
                     setAuth(session.user)
-
-                    const res = await ApiManager.getCustomerDetails(session.user.id)
-                    if (res.success) {
-                        setUserData({ ...res.data, ...session.user, customer_id: res.data.id })
-                    } else {
-                        console.log('error getting user details', res)
-                        Alert.alert('Error getting user details', res.error)
-                    }
-
-                    setUserDataLoading(false)
+                    await loadCustomer(session.user)
 
                     if (_event === 'INITIAL_SESSION') {
                         router.replace('/home')

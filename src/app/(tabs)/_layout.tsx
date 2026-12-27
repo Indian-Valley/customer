@@ -1,53 +1,28 @@
 import TabBar from '@/src/components/ui/TabBar/TabBar'
-import { selectCartItems } from '@/src/slices/cartSlice'
-import { selectOrderType } from '@/src/slices/orderDetailsSlice'
+import { TabScreenArea, useWindowLayout } from '@/src/contexts/LayoutContext'
+import { numCartItems } from '@/src/slices/cartSlice'
 
-import FontAwesome from '@expo/vector-icons/FontAwesome'
-import { MaterialIcons, Feather } from '@expo/vector-icons'
-import { Icon } from '@rneui/themed'
-import { Tabs, useRouter } from 'expo-router'
+import { Tabs } from 'expo-router'
 import { useSelector } from 'react-redux'
-
 
 export default function Layout() {
 
-    const cartItems = useSelector(selectCartItems)
-    const orderType = useSelector(selectOrderType)
+    const basketCount = useSelector(numCartItems)
+    const { nav } = useWindowLayout()
 
-    const router = useRouter()
+    // TabBar draws the icons itself, so `tabBarIcon` holds an icon name rather than a component.
+    const tab = (title: string, icon: string, badge?: number) => ({
+        title, tabBarIcon: icon as any, tabBarBadge: badge
+    })
 
     return (
-        <Tabs screenOptions={{ headerShown: false }} tabBar={props => <TabBar {...props} />}>
-            <Tabs.Screen name="home"
-                         options={{
-                             title: 'Home',
-                             tabBarIcon: ({ color }) => <FontAwesome size={24} name="home" color={color}/>
-                         }}
-
-            />
-            <Tabs.Screen name="offers"
-                         options={{
-                             title: 'Offers',
-                             tabBarIcon: ({ color }) => <FontAwesome size={24} name="money" color={color}/>
-                         }}
-            />
-            <Tabs.Screen name="order"
-                         options={{
-                             title: 'Order',
-                             tabBarIcon: ({ color }) => <FontAwesome size={22} name="shopping-bag" color={color}/>,
-                             tabBarBadge: cartItems.length > 0? cartItems.length : undefined,
-                             tabBarBadgeStyle: {
-                                 backgroundColor: 'green'
-                             }
-                         }}
-            />
-            <Tabs.Screen name="more"
-                         options={{
-                             title: 'Options',
-                             tabBarIcon: ({ color }) => <Icon type='material' name="more-horiz" size={24} color={color}/>
-                         }}
-            />
-        </Tabs>
+        <TabScreenArea>
+            <Tabs screenOptions={{ headerShown: false, tabBarPosition: nav }} tabBar={props => <TabBar {...props}/>}>
+                <Tabs.Screen name="home" options={tab('Home', 'home-variant')}/>
+                <Tabs.Screen name="offers" options={tab('Offers', 'ticket-percent')}/>
+                <Tabs.Screen name="order" options={tab('Order', 'shopping', basketCount || undefined)}/>
+                <Tabs.Screen name="more" options={tab('More', 'dots-horizontal')}/>
+            </Tabs>
+        </TabScreenArea>
     )
 }
-

@@ -1,100 +1,58 @@
-import { useEffect, useState } from 'react'
 import ApiManager from '@/src/apiManager/apiManager'
-import { get } from '@/src/storage'
-import { save } from '@/src/storage'
+import { get, save } from '@/src/storage'
+import { useCallback, useEffect, useState } from 'react'
 
-export default function useAppBootstrap(pkg) {
+const pkg = require('@/package.json')
 
-    const [ready, setReady] = useState(false)
-    const [error, setError] = useState(null)
-    const [publishableKey, setPublishableKey] = useState('')
+// Kept on the device as they come, for the pages that need them.
+const SAVED_VALUES = ['Service Fee', 'Delivery Fee', 'Minimum Delivery']
 
-    const createMenu = (categories, items) => {
+/** Downloads the menu if the restaurant has changed it since last time. */
+const updateMenu = async version => {
+    if (Number(await get('Menu Version')) === Number(version)) return
 
-        const menu = {}
+    const [categories, dishes] = await Promise.all([ApiManager.getMenuCategories(), ApiManager.getMenuItems()])
+    if (!categories.success || !dishes.success) throw new Error('Failed to get the menu')
 
-        categories.forEach(category => {
-            menu[category.id] = category
-            menu[category.id]['dishes'] = []
-        })
+    const menu = Object.fromEntries(categories.data.map(category => [category.id, { ...category, dishes: [] }]))
+    dishes.data.forEach(dish => menu[dish.category].dishes.push(dish))
 
-        for (const item of items) {
-            menu[item.category].dishes.push(item)
-        }
+    await save('Menu', menu)
+    await save('Menu Version', version)
+}
 
-        return menu
-    }
+/**
+ * Gets what the app needs from the server before it can open. There's no `publishableKey` until
+ * that's done, and `problem` is 'connection' or 'outdated' if it can't be.
+ */
+export default function useAppBootstrap() {
 
-    const checkAppData = async () => {
+    const [publishableKey, setPublishableKey] = useState(null)
+    const [problem, setProblem] = useState(null)
 
-        const data_res = await ApiManager.getAppData()
+    const start = useCallback(async () => {
+        setProblem(null)
+        try {
+            const [stripe, appData] = await Promise.all([ApiManager.getStripeKeys(), ApiManager.getAppData()])
+            if (!stripe.success || !appData.success) throw new Error(stripe.error ?? appData.error)
 
-        if (!data_res.success) {
-            const error = data_res.error
-            console.log(error, 'Error getting app data from server. Please try again later.')
-            setError('Error getting app data from server. Please try again later.')
-        }
-
-        for (let item of data_res.data) {
-            let savedData = await get(item.data)
-
-            if (Number(savedData) !== Number(item.value)) {
-
-                console.log(`Saved ${item.data} is outdated. Fetching new data...`)
-                if (item.data === 'App Min Version') {
-                    if (savedData === null || savedData !== pkg.version) {
-                        await save(item.data, pkg.version)
-                        savedData = pkg.version
-                    }
-                    if (Number(savedData) < Number(item.value)) {
-                        console.log('App Version is outdated. Please update.')
-                        setError('App Version is outdated. Please update.')
-                    }
-                } else if (item.data === 'Menu Version') {
-
-                    const menuItems = await ApiManager.getMenuItems()
-                    const menuCategories = await ApiManager.getMenuCategories()
-
-                    if (!menuItems.success || !menuCategories.success) {
-                        console.log('Error getting menu from server. Please try again later.', menuItems.error, menuCategories.error)
-                        throw new Error('Error getting menu from server. Please try again later.')
-                    }
-
-                    const menu = createMenu(menuCategories.data, menuItems.data)
-
-                    await save(item.data, item.value)
-                    await save('Menu', menu)
-                    await save('Menu Categories', menuCategories.data)
-
-                } else if (item.data === 'Service Fee') {
-                    await save(item.data, item.value)
-                } else if (item.data === 'Delivery Fee') {
-                    await save(item.data, item.value)
-                } else if (item.data === 'Minimum Delivery') {
-                    await save(item.data, item.value)
-                }
+            const values = Object.fromEntries(appData.data.map(({ data, value }) => [data, value]))
+            if (Number(pkg.version) < Number(values['App Min Version'])) {
+                setProblem('outdated')
+                return
             }
+
+            await updateMenu(values['Menu Version'])
+            await Promise.all(SAVED_VALUES.map(name => save(name, values[name])))
+            await save('Stripe Key', stripe.data.publishableKey)
+            setPublishableKey(stripe.data.publishableKey)
+        } catch (err) {
+            console.log('Failed to start', err)
+            setProblem('connection')
         }
-    }
-
-    useEffect(() => {
-        async function bootstrap() {
-            try {
-                const stripeRes = await ApiManager.getStripeKeys()
-                if (!stripeRes.success)
-                    throw new Error('Stripe init failed')
-                setPublishableKey(stripeRes.data.publishableKey)
-
-                await checkAppData()
-                setReady(true)
-            } catch (e) {
-                console.log(e)
-                setError('Failed to connect to server. Please try again later.')
-            }
-        }
-
-        bootstrap()
     }, [])
 
-    return { ready, error, publishableKey }
+    useEffect(() => { start() }, [start])
+
+    return { publishableKey, problem, retry: start }
 }

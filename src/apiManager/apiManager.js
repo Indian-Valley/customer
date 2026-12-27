@@ -99,5 +99,13 @@ class ApiManager {
     static getNotifications = (customer_id) => {
         return APIMethods.get(ENDPOINTS.NOTIFICATIONS(customer_id))
     }
+
+    static getNotificationPreferences = () => {
+        return APIMethods.get(ENDPOINTS.NOTIFICATION_PREFERENCES())
+    }
+
+    static saveNotificationPreferences = (changes) => {
+        return APIMethods.patch(ENDPOINTS.NOTIFICATION_PREFERENCES(), changes)
+    }
 }
 export default ApiManager;

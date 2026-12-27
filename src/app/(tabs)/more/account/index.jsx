@@ -1,150 +1,71 @@
-import { unregisterFromPush } from '@/src/utils/pushNotifications'
 import ApiManager from '@/src/apiManager/apiManager'
-import Header from '../../../../components/ui/Header/Header'
-import { MenuRow, SectionLabel } from '@/src/components/settings/MenuRow'
+import { Loading } from '@/src/components/ui/Feedback'
+import Group from '@/src/components/ui/Group'
+import Row from '@/src/components/ui/Row'
+import Screen from '@/src/components/ui/Screen'
 import { useAuth } from '@/src/contexts/AuthContexts'
-import { useTheme } from '@/src/contexts/ThemeContext'
 import { supabase } from '@/src/lib/supabase'
+import { unregisterFromPush } from '@/src/utils/pushNotifications'
 
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native'
+import { Alert, StyleSheet } from 'react-native'
 
 export default function AccountScreen() {
 
-    const navigation = useRouter()
-    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
-
+    const router = useRouter()
     const { user, userDataLoading } = useAuth()
+    const [busy, setBusy] = useState(false)
 
-    const [loading, setLoading] = useState(false)
-
-    const onLogout = async () => {
-        Alert.alert('Confirm', 'Are you sure you want to logout?', [
-            {
-                text: 'Cancel',
-                style: 'cancel'
-            }, {
-                text: 'Logout',
-                onPress: handleLogout,
-                style: 'destructive'
-            }
-        ])
-    }
-
-    const handleLogout = async () => {
-        setLoading(true)
+    const logOut = async () => {
+        setBusy(true)
         await unregisterFromPush()
         const { error } = await supabase.auth.signOut()
-        if (error) {
-            Alert.alert('Logout', 'Error signing out')
-        }
-        setLoading(false)
-
+        if (error) Alert.alert('Log out', 'We couldn\'t log you out. Please try again.')
+        setBusy(false)
     }
 
-    const onDelete = async () => {
-        Alert.alert('Confirm', 'Are you sure you want to delete your account?', [
-            {
-                text: 'Cancel',
-                style: 'cancel'
-            }, {
-                text: 'Delete',
-                onPress: handleDelete,
-                style: 'destructive'
-            }
-        ])
-    }
-
-    const handleDelete = async () => {
-        setLoading(true)
-        console.log(user)
-        const res = await ApiManager.deleteAccount(user.user_id)
-
-        if (res.error) {
-            setLoading(false)
-            Alert.alert('Delete Account', 'Failed to delete account. Please try again later.')
-            console.log(res)
-        } else {
-            Alert.alert('Delete', 'Account deleted successfully')
-            handleLogout()
+    const deleteAccount = async () => {
+        setBusy(true)
+        try {
+            const res = await ApiManager.deleteAccount(user.user_id)
+            if (res.error) throw new Error(res.error)
+            Alert.alert('Account deleted', 'We\'re sorry to see you go.')
+            await logOut()
+        } catch (err) {
+            console.log('Failed to delete account', err)
+            Alert.alert('Delete account', 'We couldn\'t delete your account. Please try again later.')
+            setBusy(false)
         }
     }
+
+    const confirmLogOut = () => Alert.alert('Log out?', undefined, [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Log out', style: 'destructive', onPress: logOut }
+    ])
+
+    const confirmDelete = () => Alert.alert('Delete your account?', 'You\'ll lose your saved addresses, order history and rewards points. This can\'t be undone.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete account', style: 'destructive', onPress: deleteAccount }
+    ])
 
     return (
-        <View style={backgroundStyle} className="flex-1">
-            <Header title="Account" hasBack={true} padding={4}/>
-            {userDataLoading || loading? (
-                <View className={'flex-row justify-center bottom-2 rounded-3xl mx-auto py-4'}>
-                    <ActivityIndicator className="m-4"
-                                       size="large"/>
-                </View>
-            ) : (
-                 <ScrollView showsVerticalScrollIndicator={false}>
-                     {/* ── Your Details ── */}
-                     <View>
-                         <SectionLabel label="YOUR DETAILS" colors={colors}/>
-                         <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
-                             <MenuRow icon="person"
-                                      label="Edit Personal Details"
-                                      subtitle="View & edit your account name, mobile, and email"
-                                      onPress={() => navigation.navigate('/(tabs)/more/account/edit-data')}
-                                      colors={colors}
-                                      textStyle={textStyle}/>
-                             <MenuRow icon="lock"
-                                      label="Change Password"
-                                      subtitle="Change the password you use to login"
-                                      onPress={() => navigation.navigate('/(tabs)/more/account/change-password')}
-                                      colors={colors}
-                                      textStyle={textStyle}/>
-                             <MenuRow icon="home"
-                                      label="Delivery Address"
-                                      subtitle="View, edit & add delivery addresses"
-                                      onPress={() => navigation.navigate('/(tabs)/more/account/delivery-address')}
-                                      colors={colors}
-                                      textStyle={textStyle}/>
-                         </View>
-                     </View>
-
-                     {/* ── Account Actions ── */}
-                     <View>
-                         <SectionLabel label="ACCOUNT ACTIONS" colors={colors}/>
-                         <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
-                             <MenuRow icon="logout"
-                                      label="Logout"
-                                      subtitle=""
-                                      onPress={onLogout}
-                                      colors={{
-                                          defaultText: colors.defaultText,
-                                          border: colors.border,
-                                          link: colors.help
-                                      }}
-                                      textStyle={textStyle}/>
-                             <MenuRow icon="delete"
-                                      label="Delete Account"
-                                      subtitle="This will log you out of the app and delete your account"
-                                      onPress={onDelete}
-                                      colors={{
-                                          defaultText: colors.defaultText,
-                                          border: colors.border,
-                                          link: colors.danger
-                                      }}
-                                      textStyle={textStyle}/>
-                         </View>
-                     </View>
-
-                     <View className="w-full h-32"/>
-                 </ScrollView>
-             )}
-        </View>
+        <Screen title="Account" hasBack contentStyle={styles.page}>
+            {userDataLoading || busy? <Loading/> : (<>
+                <Group title="Your details">
+                    <Row icon="account-outline" title="Personal details" subtitle="Name and phone number" onPress={() => router.navigate('/more/account/edit-data')}/>
+                    <Row icon="map-marker-outline" title="Delivery addresses" subtitle="Add, change or remove" onPress={() => router.navigate('/more/account/delivery-address')}/>
+                    <Row icon="lock-outline" title="Change password" onPress={() => router.navigate('/more/account/change-password')}/>
+                </Group>
+                <Group>
+                    <Row icon="logout" tone="gold" title="Log out" right={false} onPress={confirmLogOut}/>
+                    <Row icon="trash-can-outline" tone="danger" title="Delete account" subtitle="Removes your account and points" right={false} onPress={confirmDelete}/>
+                </Group>
+            </>)}
+        </Screen>
     )
 }
 
 const styles = StyleSheet.create({
-    card: {
-        marginHorizontal: 16,
-        borderRadius: 20,
-        overflow: 'hidden'
-    }
+    page: { gap: 24 }
 })

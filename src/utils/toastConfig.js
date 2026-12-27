@@ -1,8 +1,6 @@
-import { ThemedToast } from '@/src/components/ThemedToast'
-import { ErrorToast } from '@/src/components/ErrorToast'
+import ToastMessage from '@/src/components/ui/ToastMessage'
 
 export const toastConfig = {
-
-    success: (props) => <ThemedToast {...props} />,
-    error: (props) => <ErrorToast {...props} />
-};
+    success: params => <ToastMessage {...params}/>,
+    error: params => <ToastMessage {...params}/>
+}

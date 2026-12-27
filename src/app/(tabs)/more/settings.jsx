@@ -1,244 +1,137 @@
-import Header from '../../../components/ui/Header/Header'
+import Card from '@/src/components/ui/Card'
+import { ChoiceTile } from '@/src/components/ui/Choice'
+import Group from '@/src/components/ui/Group'
+import Row from '@/src/components/ui/Row'
+import Screen from '@/src/components/ui/Screen'
+import Text from '@/src/components/ui/Text'
+import Toggle from '@/src/components/ui/Toggle'
+import { useAuth } from '@/src/contexts/AuthContexts'
 import { useSettings } from '@/src/contexts/SettingsContext'
-import { useTheme } from '@/src/contexts/ThemeContext'
-import { Icon, Switch } from '@rneui/themed'
+import useContactPreferences from '@/src/hooks/useContactPreferences'
+import { isMobile } from '@/src/utils/phone'
 
-import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import * as Notifications from 'expo-notifications'
+import { useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useState } from 'react'
+import { Alert, Linking, StyleSheet, View } from 'react-native'
 
-// ── Reusable toggle row ────────────────────────────────────────────────────
-function ToggleRow({ label, subtitle, value, onValueChange, disabled, colors, textStyle }) {
-    return (
-        <View style={[styles.toggleRow, { borderBottomColor: colors.border + '18', opacity: disabled ? 0.45 : 1 }]}>
-            <View style={styles.toggleTextWrap}>
-                <Text style={[textStyle, styles.toggleLabel]}>{label}</Text>
-                {subtitle && <Text style={[textStyle, styles.toggleSubtitle]}>{subtitle}</Text>}
-            </View>
-            <Switch
-                color={colors.link}
-                value={value}
-                disabled={disabled}
-                onValueChange={onValueChange}
-            />
-        </View>
-    )
-}
+const THEMES = [
+    { title: 'Auto', icon: 'theme-light-dark', settings: { followSystemTheme: true } },
+    { title: 'Light', icon: 'white-balance-sunny', settings: { followSystemTheme: false, darkMode: false } },
+    { title: 'Dark', icon: 'weather-night', settings: { followSystemTheme: false, darkMode: true } }
+]
 
-// ── Section label ──────────────────────────────────────────────────────────
-function SectionLabel({ label, colors }) {
-    return (
-        <Text style={[styles.sectionLabel, { color: colors.defaultText }]}>{label}</Text>
-    )
-}
+const NOTIFICATIONS = [
+    { key: 'notificationsOrderStatus', title: 'Order updates', subtitle: 'When your order is on its way or ready' },
+    { key: 'notificationsOffers', title: 'Special offers', subtitle: 'Deals and events' },
+    { key: 'notificationsOther', title: 'News', subtitle: 'New dishes and announcements' }
+]
 
 export default function SettingsScreen() {
 
-    const { colors, textStyle, backgroundStyle, boxShadowStyle } = useTheme()
-    const { settings, updateSetting, resetSettings } = useSettings()
+    const router = useRouter()
+    const { user } = useAuth()
+    const { settings, updateSetting, updateSettings, resetSettings } = useSettings()
+    const { canEmail, canText, preferences, updatePreferences, resetPreferences } = useContactPreferences()
 
-    const onReset = async () => {
-        Alert.alert('Confirm', 'Are you sure you want to clear your settings?', [
-            {
-                text: 'Cancel',
-                style: 'cancel'
-            }, {
-                text: 'Reset',
-                onPress: resetSettings,
-                style: 'destructive'
-            }
-        ])
+    // Turned off for the whole app in the phone's own settings, where only the customer can undo it.
+    const [blocked, setBlocked] = useState(false)
+    useFocusEffect(useCallback(() => {
+        Notifications.getPermissionsAsync().then(({ granted, canAskAgain }) => setBlocked(!granted && !canAskAgain))
+    }, [settings.notificationsEnabled]))
+
+    const isChosen = theme => Object.entries(theme.settings).every(([key, value]) => settings[key] === value)
+
+    const reset = () => {
+        resetSettings()
+        resetPreferences()
     }
 
-    const notificationTypes = [
-        {
-            title: 'Order Status',
-            subtitle: 'Updates on your current orders',
-            value: settings.notificationsOrderStatus,
-            onPress: (value) => updateSetting('notificationsOrderStatus', value)
-        },
-        {
-            title: 'Special Offers',
-            subtitle: 'Deals and promotional offers',
-            value: settings.notificationsOffers,
-            onPress: (value) => updateSetting('notificationsOffers', value)
-        },
-        {
-            title: 'Other',
-            subtitle: 'General app notifications',
-            value: settings.notificationsOther,
-            onPress: (value) => updateSetting('notificationsOther', value)
-        }
-    ]
+    const confirmReset = () => Alert.alert('Reset settings?', 'This puts everything on this page back to how it was at first.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Reset', style: 'destructive', onPress: reset }
+    ])
+
+    const preference = name => ({
+        value: preferences[name],
+        onValueChange: value => updatePreferences({ [name]: value }),
+        style: styles.toggle
+    })
 
     return (
-        <View style={backgroundStyle} className="flex-1">
-            <Header title="Settings" hasBack={true} padding={4}/>
-
-            <ScrollView showsVerticalScrollIndicator={false}
-                         contentContainerStyle={{ paddingBottom: 40 }}>
-
-                {/* ── Appearance ── */}
-                <View>
-                    <SectionLabel label="APPEARANCE" colors={colors} />
-                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
-                        <ToggleRow
-                            label="Follow System Theme"
-                            subtitle="Match your device's appearance"
-                            value={settings.followSystemTheme}
-                            onValueChange={(value) => updateSetting('followSystemTheme', value)}
-                            colors={colors}
-                            textStyle={textStyle}
-                        />
-                        <ToggleRow
-                            label="Dark Mode"
-                            subtitle="Use a darker colour scheme"
-                            value={settings.darkMode}
-                            disabled={settings.followSystemTheme}
-                            onValueChange={(value) => updateSetting('darkMode', value)}
-                            colors={colors}
-                            textStyle={textStyle}
-                        />
+        <Screen title="Settings" hasBack contentStyle={styles.page}>
+            <View style={styles.group}>
+                <Text variant="eyebrow" accessibilityRole="header" style={styles.groupTitle}>Appearance</Text>
+                <Card>
+                    <View style={styles.themes} accessibilityRole="radiogroup">
+                        {THEMES.map(theme => (
+                            <ChoiceTile key={theme.title}
+                                        icon={theme.icon}
+                                        title={theme.title}
+                                        selected={isChosen(theme)}
+                                        onPress={() => updateSettings(theme.settings)}/>
+                        ))}
                     </View>
-                </View>
+                </Card>
+            </View>
 
-                {/* ── Notifications ── */}
-                <View>
-                    <SectionLabel label="NOTIFICATIONS" colors={colors} />
-                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
-                        <ToggleRow
-                            label="Allow Notifications"
-                            subtitle="Master toggle for all notifications"
-                            value={settings.notificationsEnabled}
-                            onValueChange={(value) => updateSetting('notificationsEnabled', value)}
-                            colors={colors}
-                            textStyle={textStyle}
-                        />
-                        {settings.notificationsEnabled && (
-                            <View style={[styles.subSection, { backgroundColor: colors.link + '08' }]}>
-                                <View style={styles.subSectionHeader}>
-                                    <Icon name="tune" type="material" size={16} color={colors.link} />
-                                    <Text style={[textStyle, styles.subSectionTitle]}>Notification Types</Text>
-                                </View>
-                                {notificationTypes.map((item, index) => (
-                                    <ToggleRow
-                                        key={index}
-                                        label={item.title}
-                                        subtitle={item.subtitle}
-                                        value={item.value}
-                                        onValueChange={(value) => item.onPress(value)}
-                                        colors={colors}
-                                        textStyle={textStyle}
-                                    />
-                                ))}
-                            </View>
-                        )}
-                    </View>
-                </View>
+            <Group title="Notifications">
+                <Toggle title="Allow notifications"
+                        subtitle="Pop-ups on this device"
+                        value={settings.notificationsEnabled}
+                        onValueChange={value => updateSetting('notificationsEnabled', value)}
+                        style={styles.toggle}/>
+                {NOTIFICATIONS.map(({ key, title, subtitle }) => (
+                    <Toggle key={key}
+                            title={title}
+                            subtitle={subtitle}
+                            value={settings.notificationsEnabled && !!settings[key]}
+                            disabled={!settings.notificationsEnabled}
+                            onValueChange={value => updateSetting(key, value)}
+                            style={styles.toggle}/>
+                ))}
+                {settings.notificationsEnabled && blocked && (
+                    <Row icon="bell-off-outline"
+                         tone="danger"
+                         title="Blocked on this device"
+                         subtitle="Allow notifications for Indian Valley in your device's settings"
+                         external
+                         onPress={() => Linking.openSettings()}/>
+                )}
+            </Group>
 
-                {/* ── General ── */}
-                <View>
-                    <SectionLabel label="GENERAL" colors={colors} />
-                    <View style={[{ backgroundColor: colors.card }, boxShadowStyle, styles.card]}>
-                        <TouchableOpacity
-                            onPress={onReset}
-                            activeOpacity={0.6}
-                            style={styles.resetRow}>
-                            <View style={[styles.resetIconWrap, { backgroundColor: colors.danger + '18' }]}>
-                                <Icon name="refresh-cw" type="feather" size={18} color={colors.danger} />
-                            </View>
-                            <View style={styles.resetTextWrap}>
-                                <Text style={[textStyle, styles.resetLabel]}>Reset Settings</Text>
-                                <Text style={[styles.resetSubtitle, { color: colors.danger }]}>Restore all defaults</Text>
-                            </View>
-                            <Icon name="chevron-right" type="material" size={20} color={colors.border} />
-                        </TouchableOpacity>
-                    </View>
-                </View>
+            {preferences && canEmail && (
+                <Group title="Email">
+                    <Toggle title="Order receipts" subtitle={`Sent to ${user.email}`} {...preference('email_orders')}/>
+                    <Toggle title="Offers and news" subtitle="Deals, events and new dishes" {...preference('email_offers')}/>
+                </Group>
+            )}
 
-            </ScrollView>
-        </View>
+            {preferences && canText && (
+                <Group title="Text messages">
+                    {isMobile(user.tel)? [
+                        <Toggle key="orders" title="Order updates" subtitle="When your order is on its way or ready" {...preference('sms_orders')}/>,
+                        <Toggle key="offers" title="Offers and news" subtitle="Deals, events and new dishes" {...preference('sms_offers')}/>
+                    ] : (
+                        <Row icon="cellphone-message"
+                             title="Add your mobile number"
+                             subtitle="To get order updates and offers by text"
+                             onPress={() => router.push('/more/account/edit-data')}/>
+                    )}
+                </Group>
+            )}
+
+            <Group>
+                <Row icon="restore" tone="danger" title="Reset settings" right={false} onPress={confirmReset}/>
+            </Group>
+        </Screen>
     )
 }
 
 const styles = StyleSheet.create({
-    card: {
-        marginHorizontal: 16,
-        borderRadius: 20,
-        overflow: 'hidden',
-    },
-    sectionLabel: {
-        fontSize: 12,
-        fontWeight: '700',
-        letterSpacing: 1,
-        marginHorizontal: 20,
-        marginTop: 24,
-        marginBottom: 8,
-    },
-
-    // Toggle row
-    toggleRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: 16,
-        paddingVertical: 15,
-        borderBottomWidth: 1,
-    },
-    toggleTextWrap: {
-        flex: 1,
-        marginRight: 12,
-    },
-    toggleLabel: {
-        fontSize: 15,
-        fontWeight: '600',
-    },
-    toggleSubtitle: {
-        fontSize: 12,
-        opacity: 0.5,
-        marginTop: 1,
-    },
-
-    // Sub-section (notification types)
-    subSection: {
-        paddingTop: 4,
-    },
-    subSectionHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: 16,
-        paddingTop: 12,
-        paddingBottom: 4,
-    },
-    subSectionTitle: {
-        fontSize: 12,
-        fontWeight: '700',
-        opacity: 0.6,
-    },
-
-    // Reset row
-    resetRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 14,
-        paddingHorizontal: 16,
-        paddingVertical: 15,
-    },
-    resetIconWrap: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    resetTextWrap: {
-        flex: 1,
-    },
-    resetLabel: {
-        fontSize: 15,
-        fontWeight: '600',
-    },
-    resetSubtitle: {
-        fontSize: 12,
-        marginTop: 1,
-    },
+    page: { gap: 24 },
+    group: { gap: 8 },
+    groupTitle: { marginLeft: 4 },
+    themes: { flexDirection: 'row', gap: 10 },
+    toggle: { paddingHorizontal: 16, paddingVertical: 12 }
 })

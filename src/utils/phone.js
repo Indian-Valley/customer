@@ -6,3 +6,8 @@ export function normalisePhone(input) {
 export function isValidPhone(input) {
     return /^(?:0|\+44)\d{9,10}$/.test(normalisePhone(input))
 }
+
+/** Whether a number can be texted. Only UK mobiles can, the same as on the server. */
+export function isMobile(input) {
+    return /^(?:0|\+44)7[1-57-9]\d{8}$/.test(normalisePhone(input))
+}

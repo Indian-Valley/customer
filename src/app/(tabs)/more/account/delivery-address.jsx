@@ -1,154 +1,128 @@
 import ApiManager from '@/src/apiManager/apiManager'
-import AddressAccordion from '@/src/components/address/AddressAccordion'
-import AddressForm from '@/src/components/address/AddressForm'
-import CustomModal from '@/src/components/common/CustomModal'
-import Header from '../../../../components/ui/Header/Header'
+import AddressSheet from '@/src/components/address/AddressSheet'
+import Button, { IconButton } from '@/src/components/ui/Button'
+import Card from '@/src/components/ui/Card'
+import { Empty, Loading } from '@/src/components/ui/Feedback'
+import { IconTile } from '@/src/components/ui/Icon'
+import Screen from '@/src/components/ui/Screen'
+import Text from '@/src/components/ui/Text'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
-import { Divider, Icon } from '@rneui/themed'
-import { useEffect, useState } from 'react'
-import { ActivityIndicator, Alert, Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { addressText, addressTitle } from '@/src/utils/address'
+
+import { useCallback, useEffect, useState } from 'react'
+import { Alert, StyleSheet, View } from 'react-native'
 
 export default function DeliveryAddressScreen() {
 
-    const insets = useSafeAreaInsets()
+    const { user, updateUserData } = useAuth()
+    const customerId = user?.customer_id
 
-    const { user, userDataLoading } = useAuth()
+    const [addresses, setAddresses] = useState(null) // null until loaded
+    const [failed, setFailed] = useState(false)
+    const [sheet, setSheet] = useState({ open: false })
 
-    const { colors, textStyle, backgroundStyle } = useTheme()
-
-    const [loading, setLoading] = useState(false)
-    const [defaultAddress, setDefaultAddress] = useState(false)
-
-    const [savedAddresses, setSavedAddresses] = useState([])
-    const [showAddAddressModal, setShowAddAddressModal] = useState(false)
-
-    const onCloseModal = () => {
-        Alert.alert('Discard Changes', 'Are you sure you want to close without saving any changes?', [
-            {
-                text: 'Cancel',
-                style: 'cancel'
-            }, {
-                text: 'Discard Changes',
-                style: 'destructive',
-                onPress: () => setShowAddAddressModal(false)
-            }
-        ])
-    }
-
-    const loadAddresses = async () => {
-        setLoading(true)
-
-        const res = await ApiManager.getCustomerAddress(user.customer_id)
-        setSavedAddresses(res.data)
-
-        setLoading(false)
-    }
-
-    useEffect(() => {
-        loadAddresses()
-    }, [])
-
-    const onSubmit = () => {
-
-    }
-
-    const saveToDatabase = async (address) => {
-        console.log('saving address to database')
-
-        const res = await ApiManager.addCustomerAddress(user.customer_id, address)
-        if (res.success) {
-            loadAddresses()
-        } else {
-            console.log('error: ', res.error)
-            Alert.alert('An error occurred', res.error)
+    const load = useCallback(async () => {
+        if (!customerId) return
+        setFailed(false)
+        try {
+            const res = await ApiManager.getCustomerAddress(customerId)
+            if (!res.success) throw new Error(res.error)
+            setAddresses(res.data)
+        } catch (err) {
+            console.log('Failed to load addresses', err)
+            setFailed(true)
         }
-        setLoading(false)
+    }, [customerId])
+
+    useEffect(() => { load() }, [load])
+
+    const remove = async address => {
+        const isDefault = address.id === user.default_address
+        try {
+            const res = await ApiManager.deleteAddress(customerId, { ...address, is_default: isDefault })
+            if (!res.success) throw new Error(res.error)
+            setAddresses(current => current.filter(({ id }) => id !== address.id))
+            if (isDefault) updateUserData({ default_address: null })
+        } catch (err) {
+            console.log('Failed to delete address', err)
+            Alert.alert('Delete address', 'We couldn\'t delete that address. Please try again.')
+        }
     }
 
-    const addAddress = (address) => {
+    const confirmRemove = address => Alert.alert('Delete this address?', addressTitle(address), [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: () => remove(address) }
+    ])
 
-        setLoading(true)
-        setShowAddAddressModal(false)
-
-        console.log(address)
-
-        saveToDatabase(address)
-    }
-
-    const updateAddress = (address) => {
-        console.log('updating address')
-        setLoading(true)
-        saveToDatabase(address)
-    }
+    const add = () => setSheet({ open: true })
 
     return (
-        <View style={backgroundStyle} className="flex-1">
-            <Header hasBack={true} useSafeArea={true} title="Delivery Address"/>
+        <Screen title="Delivery addresses"
+                hasBack
+                right={addresses?.length > 0 && <IconButton name="plus" label="Add an address" onPress={add}/>}>
+            {failed? (
+                <Empty icon="wifi-off" title="We couldn't load your addresses" action={{ title: 'Try again', onPress: load }}/>
+            ) : addresses === null? (
+                <Loading/>
+            ) : addresses.length === 0? (
+                <Empty icon="map-marker-plus"
+                       title="No saved addresses"
+                       text="Save your address and we'll have it ready when you order."
+                       action={{ title: 'Add an address', icon: 'plus', onPress: add }}/>
+            ) : addresses.map(address => (
+                <Address key={address.id}
+                         address={address}
+                         isDefault={address.id === user.default_address}
+                         onEdit={() => setSheet({ open: true, address })}
+                         onDelete={() => confirmRemove(address)}/>
+            ))}
 
-            <ScrollView>
-
-                {userDataLoading || loading? (
-                    <View className="flex-1 items-center">
-                        <ActivityIndicator className="p-4 m-4"
-                                           size="large"/>
-                    </View>
-                ) : (<>
-                    {savedAddresses.length > 0? (<>
-                        <View className="flex-row justify-between items-center p-4">
-                            <Text style={textStyle} className="text-2xl font-bold text-center">Your Addresses</Text>
-                            <TouchableOpacity style={{ backgroundColor: colors.link }}
-                                              className="p-1 rounded-full"
-                                              onPress={() => setShowAddAddressModal(true)}>
-                                <Icon name="add" color={colors.linkText} size={28}/>
-                            </TouchableOpacity>
-                        </View>
-                        <Divider/>
-
-                        <View className="p-4">
-                            {
-                                savedAddresses.map((address, index) =>
-                                    <AddressAccordion key={index}
-                                                      address={address}
-                                                      refresh={loadAddresses}
-                                                      setLoading={setLoading}
-                                                      updateAddress={updateAddress}
-                                                      defaultAddress={defaultAddress}
-                                                      setDefaultAddress={setDefaultAddress}/>
-                                )
-                            }
-
-                        </View>
-                    </>) : (
-                         <View className="m-4">
-                             <Text style={textStyle} className="text-lg font-extrabold text-center">No Saved Addresses
-                                 Found!</Text>
-                             <TouchableOpacity style={{ backgroundColor: colors.link }}
-                                               className="p-1 m-4 rounded-full flex-row items-center justify-center"
-                                               onPress={() => setShowAddAddressModal(true)}>
-                                 <Icon name="add" color={colors.linkText} size={28}/>
-                                 <Text style={{ color: colors.linkText }} className="m-1 text-lg font-bold text-center">Add
-                                     Delivery Address</Text>
-                             </TouchableOpacity>
-                         </View>
-                     )}
-
-
-                </>)}
-
-            </ScrollView>
-
-            {showAddAddressModal && (
-                <View style={{ opacity: 0.6 }} className="w-full h-full bg-black absolute top-0 left-0"/>
-            )}
-
-            <CustomModal title="Add an address" showModal={showAddAddressModal} setShowModal={setShowAddAddressModal}>
-                <ScrollView>
-                    <AddressForm saveAddress={addAddress}/>
-                    <View className='pt-20'/>
-                </ScrollView>
-            </CustomModal>
-        </View>
+            <AddressSheet visible={sheet.open}
+                          address={sheet.address}
+                          onClose={() => setSheet(current => ({ ...current, open: false }))}
+                          onSaved={() => {
+                              setSheet(current => ({ ...current, open: false }))
+                              load()
+                          }}/>
+        </Screen>
     )
 }
+
+function Address({ address, isDefault, onEdit, onDelete }) {
+    const { colors } = useTheme()
+    return (
+        <Card>
+            <View style={styles.address}>
+                <IconTile name="map-marker-outline"/>
+                <View style={styles.words}>
+                    <View style={styles.title}>
+                        <Text variant="heading" style={styles.name}>{addressTitle(address)}</Text>
+                        {isDefault && (
+                            <View style={[styles.default, { backgroundColor: colors.accentSoft }]}>
+                                <Text variant="caption" tone="accent" style={styles.defaultText}>Default</Text>
+                            </View>
+                        )}
+                    </View>
+                    <Text variant="small">{addressText(address)}</Text>
+                    {address.delivery_notes && <Text variant="small">“{address.delivery_notes}”</Text>}
+                </View>
+            </View>
+            <View style={styles.actions}>
+                <Button small variant="soft" icon="pencil-outline" title="Edit" style={styles.action} onPress={onEdit}/>
+                <Button small variant="danger" icon="trash-can-outline" title="Delete" style={styles.action} onPress={onDelete}/>
+            </View>
+        </Card>
+    )
+}
+
+const styles = StyleSheet.create({
+    address: { flexDirection: 'row', gap: 12 },
+    words: { flex: 1, gap: 2 },
+    title: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    name: { flexShrink: 1 },
+    default: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 },
+    defaultText: { fontWeight: '700' },
+    actions: { flexDirection: 'row', gap: 10, marginTop: 14 },
+    action: { flex: 1 }
+})

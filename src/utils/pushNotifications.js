@@ -17,10 +17,10 @@ Notifications.setNotificationHandler({
 let registeredToken = null
 
 /**
- * Register this phone for push notifications, or update what it wants to receive.
- * Asks for the system permission if it hasn't been decided yet. Returns false if not allowed.
+ * Whether this phone may show our notifications. If that hasn't been decided yet, this shows the
+ * phone's own question about it.
  */
-export async function registerForPush({ orderUpdates, offers, other }) {
+export async function allowedToNotify() {
     if (Platform.OS === 'android') {
         // Android 13+ only shows the permission prompt once a channel exists.
         await Notifications.setNotificationChannelAsync('default', {
@@ -29,9 +29,16 @@ export async function registerForPush({ orderUpdates, offers, other }) {
         })
     }
 
-    let { granted, canAskAgain } = await Notifications.getPermissionsAsync()
-    if (!granted && canAskAgain) granted = (await Notifications.requestPermissionsAsync()).granted
-    if (!granted) return false
+    const { granted, canAskAgain } = await Notifications.getPermissionsAsync()
+    return granted || (canAskAgain && (await Notifications.requestPermissionsAsync()).granted)
+}
+
+/**
+ * Register this phone for push notifications, or update what it wants to receive. Does nothing if
+ * they aren't allowed.
+ */
+export async function registerForPush({ orderUpdates, offers, other }) {
+    if (!await allowedToNotify()) return
 
     const { data: token } = await Notifications.getExpoPushTokenAsync({
         projectId: Constants.expoConfig.extra.eas.projectId
@@ -43,7 +50,6 @@ export async function registerForPush({ orderUpdates, offers, other }) {
     if (!res.success) throw new Error(res.error)
 
     registeredToken = token
-    return true
 }
 
 /** Stop pushes to this phone. Call before signing out, while the customer is still signed in. */

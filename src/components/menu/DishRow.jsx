@@ -5,6 +5,7 @@ import { useTheme } from '@/src/contexts/ThemeContext'
 import { addToCart, numCartItemsById, removeFromCart, selectCartItems } from '@/src/slices/cartSlice'
 import { displayName, optionLabel, toBasketItem } from '@/src/utils/menu'
 import { money } from '@/src/utils/orders'
+import { dishAdded } from '@/src/utils/surprises'
 import { memo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useDispatch, useSelector } from 'react-redux'
@@ -78,10 +79,16 @@ function Words({ dish, price, choices }) {
 export function BasketStepper({ item, size }) {
     const dispatch = useDispatch()
     const count = useSelector(state => numCartItemsById(state, item.id))
+
+    const add = () => {
+        dispatch(addToCart(item))
+        dishAdded(item, count + 1)
+    }
+
     return <Stepper count={count}
                     name={displayName(item.name)}
                     size={size}
-                    onAdd={() => dispatch(addToCart(item))}
+                    onAdd={add}
                     onRemove={() => dispatch(removeFromCart({ id: item.id }))}/>
 }
 

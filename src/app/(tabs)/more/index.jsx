@@ -1,4 +1,5 @@
 import SignInButtons from '@/src/components/auth/SignInButtons'
+import SecretTaps from '@/src/components/fun/SecretTaps'
 import Card from '@/src/components/ui/Card'
 import Group from '@/src/components/ui/Group'
 import Icon from '@/src/components/ui/Icon'
@@ -10,6 +11,7 @@ import { useAuth } from '@/src/contexts/AuthContexts'
 import { useLayout, WIDE_PAGE } from '@/src/contexts/LayoutContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { callRestaurant, emailRestaurant, openLink } from '@/src/utils/links'
+import { tellSecret } from '@/src/utils/surprises'
 
 import { useRouter } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
@@ -58,7 +60,9 @@ export default function MoreScreen() {
                     <View style={styles.column}>{us}</View>
                 </View>
             ) : (<>{you}{us}</>)}
-            <Text variant="caption" center>{info.title} · Version {pkg.version} · © {info.year}</Text>
+            <SecretTaps times={7} onFound={tellSecret} style={styles.version}>
+                <Text variant="caption" center>{info.title} · Version {pkg.version} · © {info.year}</Text>
+            </SecretTaps>
         </Screen>
     )
 }
@@ -96,5 +100,6 @@ const styles = StyleSheet.create({
     column: { flex: 1, gap: 24 },
     profile: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
     avatar: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-    manage: { marginTop: 2, fontWeight: '600' }
+    manage: { marginTop: 2, fontWeight: '600' },
+    version: { paddingVertical: 12 }
 })

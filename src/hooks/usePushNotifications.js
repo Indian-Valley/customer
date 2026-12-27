@@ -1,56 +1,32 @@
+import { NOTIFICATION_CHOICES } from '@/src/constants/notificationChoices'
 import { useSettings } from '@/src/contexts/SettingsContext'
-import { get, save } from '@/src/storage'
+import { showDialog } from '@/src/utils/dialog'
 import { registerForPush, unregisterFromPush } from '@/src/utils/pushNotifications'
 import * as Notifications from 'expo-notifications'
 import { useRouter } from 'expo-router'
-import { useEffect, useState } from 'react'
-import { Alert } from 'react-native'
-
-const ASKED_KEY = 'askedAboutNotifications'
+import { useEffect } from 'react'
 
 // Keeps this phone registered for the push notifications the signed-in customer has chosen.
 export default function usePushNotifications(user) {
     const router = useRouter()
-    const { settings, settingsLoaded, updateSettings } = useSettings()
-    const [asked, setAsked] = useState(null) // null until read from storage
+    const { settings, settingsLoaded, askedAboutNotifications: asked, chooseNotifications } = useSettings()
 
     const customerId = user?.customer_id
 
-    useEffect(() => {
-        get(ASKED_KEY).then(value => setAsked(value === true))
-    }, [])
-
-    // Ask once. Offers are marketing, so customers must actively choose them (App Store 4.5.4), and
-    // can change their mind in Settings.
+    // Most people choose during the welcome slides. Anyone who skipped them is asked once they've signed in.
     useEffect(() => {
         if (!customerId || !settingsLoaded || asked !== false) return
-
-        const choose = (changes) => {
-            updateSettings(changes)
-            save(ASKED_KEY, true)
-            setAsked(true)
-        }
-
-        Alert.alert(
-            'Stay up to date?',
-            'We can notify you about your orders, and send you offers and news from Indian Valley. You can change this at any time in Settings.',
-            [
-                {
-                    text: 'Orders and offers',
-                    onPress: () => choose({ notificationsEnabled: true, notificationsOrderStatus: true, notificationsOffers: true, notificationsOther: true })
-                },
-                {
-                    text: 'Orders only',
-                    onPress: () => choose({ notificationsEnabled: true, notificationsOrderStatus: true, notificationsOffers: false, notificationsOther: false })
-                },
-                {
-                    text: 'Not now',
-                    style: 'cancel',
-                    onPress: () => choose({ notificationsEnabled: false, notificationsOffers: false, notificationsOther: false })
-                }
-            ],
-            { cancelable: false }
-        )
+        showDialog({
+            icon: 'bell-ring-outline',
+            title: 'Stay up to date?',
+            text: 'We can tell you when your order is on its way, and send you offers and news. You can change this at any time in Settings.',
+            needed: true,
+            actions: NOTIFICATION_CHOICES.map(choice => ({
+                title: choice.title,
+                variant: choice.settings.notificationsEnabled? 'soft' : 'plain',
+                onPress: () => chooseNotifications(choice)
+            }))
+        })
     }, [customerId, settingsLoaded, asked])
 
     const { notificationsEnabled, notificationsOrderStatus, notificationsOffers, notificationsOther } = settings

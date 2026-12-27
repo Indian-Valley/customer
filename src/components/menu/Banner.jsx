@@ -2,8 +2,8 @@ import Text from '@/src/components/ui/Text'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Image, StyleSheet, View } from 'react-native'
 
-/** A photo with a title on it. */
-export default function Banner({ title, text, style }) {
+/** A photo with a title on it. What's inside it goes in the corner, for a button. */
+export default function Banner({ title, text, style, children }) {
     return (
         <View style={[styles.banner, style]}>
             <View style={StyleSheet.absoluteFill}>
@@ -13,7 +13,10 @@ export default function Banner({ title, text, style }) {
                             end={{ x: 1, y: 0 }}
                             style={StyleSheet.absoluteFill}/>
             <Text variant="display" accessibilityRole="header" style={styles.title}>{title}</Text>
-            {text && <Text style={styles.text}>{text}</Text>}
+            <View style={styles.row}>
+                <Text style={styles.text}>{text}</Text>
+                {children}
+            </View>
         </View>
     )
 }
@@ -22,5 +25,6 @@ const styles = StyleSheet.create({
     banner: { minHeight: 132, justifyContent: 'flex-end', padding: 20, borderRadius: 22, overflow: 'hidden', backgroundColor: '#1D2A17' },
     photo: { width: '100%', height: '100%' },
     title: { color: '#fff' },
-    text: { color: 'rgba(255, 255, 255, 0.88)', maxWidth: 520 }
+    row: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+    text: { flex: 1, color: 'rgba(255, 255, 255, 0.88)' }
 })

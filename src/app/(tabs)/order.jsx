@@ -7,6 +7,7 @@ import Header from '@/src/components/ui/Header/Header'
 import { useLayout } from '@/src/contexts/LayoutContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { loadMenu, searchMenu } from '@/src/utils/menu'
+import { searchJoke } from '@/src/utils/surprises'
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { Keyboard, StyleSheet, View } from 'react-native'
 
@@ -67,7 +68,7 @@ export default function MenuScreen() {
                     ) : menu.length === 0? (
                         <Empty icon="silverware-fork-knife" title="We couldn't load the menu" text="Please close the app and open it again."/>
                     ) : results?.length === 0? (
-                        <Empty icon="magnify-close" title={`Nothing found for “${query}”`} text="Try a different word, or browse the menu instead." action={{ title: 'Clear search', variant: 'soft', onPress: () => setSearch('') }}/>
+                        <NothingFound query={query} setSearch={setSearch}/>
                     ) : results? (
                         <SearchResults results={results} bottomSpace={bottomSpace} maxWidth={720}/>
                     ) : compact? (
@@ -81,6 +82,21 @@ export default function MenuScreen() {
                 {basketBeside && <BasketPanel width={BASKET_WIDTH}/>}
             </View>
         </View>
+    )
+}
+
+function NothingFound({ query, setSearch }) {
+    const joke = searchJoke(query)
+    return joke? (
+        <Empty icon="emoticon-wink-outline"
+               title={joke.title}
+               text={joke.text}
+               action={{ title: `Show me ${joke.instead.toLowerCase()}`, variant: 'soft', onPress: () => setSearch(joke.instead) }}/>
+    ) : (
+        <Empty icon="magnify-close"
+               title={`Nothing found for “${query}”`}
+               text="Try a different word, or browse the menu instead."
+               action={{ title: 'Clear search', variant: 'soft', onPress: () => setSearch('') }}/>
     )
 }
 

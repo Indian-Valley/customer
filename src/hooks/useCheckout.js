@@ -1,6 +1,6 @@
 import { useAuth } from '@/src/contexts/AuthContexts'
+import { CANCEL, showDialog } from '@/src/utils/dialog'
 import { useRouter } from 'expo-router'
-import { Alert } from 'react-native'
 
 /** Opens the checkout, or asks guests to sign in first. Browsing and filling a basket need no account. */
 export default function useCheckout() {
@@ -13,10 +13,15 @@ export default function useCheckout() {
             router.navigate('/checkout') // unlike push, this only opens it once when the button is pressed twice
             return
         }
-        Alert.alert('Sign in to order', 'Log in or create an account to place your order. We\'ll keep your basket for you.', [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Sign up', onPress: () => router.push('/signup') },
-            { text: 'Log in', onPress: () => router.push('/login') }
-        ])
+        showDialog({
+            icon: 'account-outline',
+            title: 'Sign in to order',
+            text: 'Log in or create an account to place your order. We\'ll keep your basket for you.',
+            actions: [
+                { title: 'Log in', onPress: () => router.push('/login') },
+                { title: 'Sign up', variant: 'soft', onPress: () => router.push('/signup') },
+                CANCEL
+            ]
+        })
     }
 }

@@ -5,8 +5,10 @@ import { IconTile } from '@/src/components/ui/Icon'
 import Text from '@/src/components/ui/Text'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { tick } from '@/src/utils/haptics'
 import { useRouter } from 'expo-router'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
 const REWARD = 500 // points, for £5 off
 
@@ -26,7 +28,7 @@ export default function Points() {
         <Card style={styles.fill}>
             <View style={styles.content}>
                 <View style={styles.balance}>
-                    <IconTile name="star-circle" tone="gold" size={64}/>
+                    <Star/>
                     <View style={styles.fill}>
                         <Text variant="eyebrow">Valley Rewards</Text>
                         <Text variant="display" numberOfLines={1} adjustsFontSizeToFit style={styles.number}>
@@ -54,6 +56,21 @@ export default function Points() {
                 </>)}
             </View>
         </Card>
+    )
+}
+
+/** Spins when it's tapped, for no reason at all. */
+function Star() {
+    const turns = useSharedValue(0)
+    const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turns.value * 360}deg` }] }))
+    const spin = () => {
+        tick()
+        turns.value = withSpring(Math.round(turns.value) + 1, { duration: 900, dampingRatio: 0.55 })
+    }
+    return (
+        <Pressable accessible={false} onPress={spin}>
+            <Animated.View style={style}><IconTile name="star-circle" tone="gold" size={64}/></Animated.View>
+        </Pressable>
     )
 }
 

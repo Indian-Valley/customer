@@ -7,12 +7,13 @@ import Field from '@/src/components/ui/Field'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { supabase } from '@/src/lib/supabase'
 import { authMessage } from '@/src/utils/authErrors'
+import { showDialog } from '@/src/utils/dialog'
 import { isGoodPassword } from '@/src/utils/password'
 import { isValidPhone, normalisePhone } from '@/src/utils/phone'
 
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { Alert, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 export default function SignUpScreen() {
 
@@ -60,7 +61,7 @@ export default function SignUpScreen() {
                 return
             }
             if (!data.session) {
-                Alert.alert('Check your email', 'Open the link we\'ve sent you, then log in.')
+                showDialog({ icon: 'email-check-outline', title: 'Check your email', text: 'Open the link we\'ve sent you, then log in.' })
                 return
             }
 
@@ -80,7 +81,12 @@ export default function SignUpScreen() {
         } catch (err) {
             // The account exists by now, so this can be picked up by logging in.
             console.log('Failed to set up the account', err)
-            Alert.alert('We couldn\'t finish setting up your account', 'Please check your connection, then try logging in.')
+            showDialog({
+                icon: 'wifi-off',
+                tone: 'danger',
+                title: 'We couldn\'t finish setting up your account',
+                text: 'Please check your connection, then try logging in.'
+            })
         } finally {
             setUserDataLoading(false)
             setBusy(false)

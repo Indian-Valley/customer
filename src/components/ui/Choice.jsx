@@ -5,15 +5,15 @@ import { Pressable, StyleSheet, View } from 'react-native'
 
 const radio = selected => ({ accessibilityRole: 'radio', accessibilityState: { checked: selected } })
 
-/** One option out of a few, as a tile with an icon. Put them side by side in a row. */
-export function ChoiceTile({ icon, title, subtitle, selected, onPress }) {
-    const { colors } = useTheme()
+/** One option out of a few, as a tile with an icon. Put them side by side in a row. `raised` is for outside a card. */
+export function ChoiceTile({ icon, title, subtitle, selected, raised, onPress }) {
+    const { colors, cardStyle } = useTheme()
     return (
         <Pressable onPress={onPress}
                    {...radio(selected)}
                    accessibilityLabel={[title, subtitle].filter(Boolean).join('. ')}
-                   style={({ pressed }) => [styles.tile, {
-                       backgroundColor: selected? colors.accentSoft : colors.field,
+                   style={({ pressed }) => [styles.tile, raised && { boxShadow: cardStyle.boxShadow }, {
+                       backgroundColor: selected? colors.accentSoft : raised? colors.card : colors.field,
                        borderColor: selected? colors.accent : 'transparent',
                        opacity: pressed? 0.7 : 1
                    }]}>
@@ -29,19 +29,19 @@ export function ChoiceTile({ icon, title, subtitle, selected, onPress }) {
     )
 }
 
-/** One option in a list. */
-export function ChoiceRow({ icon, title, subtitle, selected, onPress }) {
-    const { colors } = useTheme()
+/** One option in a list. `raised` is for outside a card, and `tone` for an icon that needs to stand out. */
+export function ChoiceRow({ icon, tone, title, subtitle, selected, raised, onPress }) {
+    const { colors, cardStyle } = useTheme()
     return (
         <Pressable onPress={onPress}
                    {...radio(selected)}
                    accessibilityLabel={[title, subtitle].filter(Boolean).join('. ')}
-                   style={({ pressed }) => [styles.row, {
-                       backgroundColor: selected? colors.accentSoft : colors.field,
+                   style={({ pressed }) => [styles.row, raised && { boxShadow: cardStyle.boxShadow }, {
+                       backgroundColor: selected? colors.accentSoft : raised? colors.card : colors.field,
                        borderColor: selected? colors.accent : 'transparent',
                        opacity: pressed? 0.7 : 1
                    }]}>
-            {icon && <IconTile name={icon} size={36} tone={selected? 'accent' : 'plain'}/>}
+            {icon && <IconTile name={icon} size={36} tone={tone ?? (selected? 'accent' : 'plain')}/>}
             <View style={styles.fill}>
                 <Text variant="label">{title}</Text>
                 {subtitle && <Text variant="small">{subtitle}</Text>}

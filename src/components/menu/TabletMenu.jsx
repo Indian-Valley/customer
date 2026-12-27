@@ -1,6 +1,7 @@
 import AllergyNotice from '@/src/components/menu/AllergyNotice'
 import Banner from '@/src/components/menu/Banner'
 import DishRow from '@/src/components/menu/DishRow'
+import SurpriseMe from '@/src/components/menu/SurpriseMe'
 import Button from '@/src/components/ui/Button'
 import Columns from '@/src/components/ui/Columns'
 import Icon from '@/src/components/ui/Icon'
@@ -58,7 +59,7 @@ export default function TabletMenu({ menu, categoryId, setCategoryId, width, bot
                             keyboardShouldPersistTaps="handled"
                             keyboardDismissMode="on-drag"
                             contentContainerStyle={{ gap: 16, padding: gutter, paddingBottom: bottomSpace }}>
-                    <Banner title={category.title} text={category.description}/>
+                    <Banner title={category.title} text={category.description}><SurpriseMe menu={menu}/></Banner>
                     <AllergyNotice/>
 
                     <Columns count={dishesWidth >= TWO_COLUMNS_FROM? 2 : 1} gap={12}>

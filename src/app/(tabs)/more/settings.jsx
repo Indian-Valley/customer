@@ -1,5 +1,5 @@
+import ThemeChoice from '@/src/components/settings/ThemeChoice'
 import Card from '@/src/components/ui/Card'
-import { ChoiceTile } from '@/src/components/ui/Choice'
 import Group from '@/src/components/ui/Group'
 import Row from '@/src/components/ui/Row'
 import Screen from '@/src/components/ui/Screen'
@@ -8,18 +8,12 @@ import Toggle from '@/src/components/ui/Toggle'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useSettings } from '@/src/contexts/SettingsContext'
 import useContactPreferences from '@/src/hooks/useContactPreferences'
+import useNotificationPermission from '@/src/hooks/useNotificationPermission'
+import { CANCEL, showDialog } from '@/src/utils/dialog'
 import { isMobile } from '@/src/utils/phone'
 
-import * as Notifications from 'expo-notifications'
-import { useFocusEffect, useRouter } from 'expo-router'
-import { useCallback, useState } from 'react'
-import { Alert, Linking, StyleSheet, View } from 'react-native'
-
-const THEMES = [
-    { title: 'Auto', icon: 'theme-light-dark', settings: { followSystemTheme: true } },
-    { title: 'Light', icon: 'white-balance-sunny', settings: { followSystemTheme: false, darkMode: false } },
-    { title: 'Dark', icon: 'weather-night', settings: { followSystemTheme: false, darkMode: true } }
-]
+import { useRouter } from 'expo-router'
+import { StyleSheet, View } from 'react-native'
 
 const NOTIFICATIONS = [
     { key: 'notificationsOrderStatus', title: 'Order updates', subtitle: 'When your order is on its way or ready' },
@@ -31,26 +25,23 @@ export default function SettingsScreen() {
 
     const router = useRouter()
     const { user } = useAuth()
-    const { settings, updateSetting, updateSettings, resetSettings } = useSettings()
+    const { settings, updateSetting, resetSettings, askedAboutNotifications } = useSettings()
     const { canEmail, canText, preferences, updatePreferences, resetPreferences } = useContactPreferences()
 
-    // Turned off for the whole app in the phone's own settings, where only the customer can undo it.
-    const [blocked, setBlocked] = useState(false)
-    useFocusEffect(useCallback(() => {
-        Notifications.getPermissionsAsync().then(({ granted, canAskAgain }) => setBlocked(!granted && !canAskAgain))
-    }, [settings.notificationsEnabled]))
-
-    const isChosen = theme => Object.entries(theme.settings).every(([key, value]) => settings[key] === value)
+    const { refused, ask } = useNotificationPermission(askedAboutNotifications)
 
     const reset = () => {
         resetSettings()
         resetPreferences()
     }
 
-    const confirmReset = () => Alert.alert('Reset settings?', 'This puts everything on this page back to how it was at first.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Reset', style: 'destructive', onPress: reset }
-    ])
+    const confirmReset = () => showDialog({
+        icon: 'restore',
+        tone: 'danger',
+        title: 'Reset settings?',
+        text: 'This puts everything on this page back to how it was at first.',
+        actions: [{ title: 'Reset', variant: 'danger', onPress: reset }, CANCEL]
+    })
 
     const preference = name => ({
         value: preferences[name],
@@ -62,17 +53,7 @@ export default function SettingsScreen() {
         <Screen title="Settings" hasBack contentStyle={styles.page}>
             <View style={styles.group}>
                 <Text variant="eyebrow" accessibilityRole="header" style={styles.groupTitle}>Appearance</Text>
-                <Card>
-                    <View style={styles.themes} accessibilityRole="radiogroup">
-                        {THEMES.map(theme => (
-                            <ChoiceTile key={theme.title}
-                                        icon={theme.icon}
-                                        title={theme.title}
-                                        selected={isChosen(theme)}
-                                        onPress={() => updateSettings(theme.settings)}/>
-                        ))}
-                    </View>
-                </Card>
+                <Card><ThemeChoice/></Card>
             </View>
 
             <Group title="Notifications">
@@ -90,13 +71,12 @@ export default function SettingsScreen() {
                             onValueChange={value => updateSetting(key, value)}
                             style={styles.toggle}/>
                 ))}
-                {settings.notificationsEnabled && blocked && (
+                {settings.notificationsEnabled && refused && (
                     <Row icon="bell-off-outline"
                          tone="danger"
-                         title="Blocked on this device"
-                         subtitle="Allow notifications for Indian Valley in your device's settings"
-                         external
-                         onPress={() => Linking.openSettings()}/>
+                         title="Not allowed on this device"
+                         subtitle="Tap to allow notifications from Indian Valley"
+                         onPress={ask}/>
                 )}
             </Group>
 
@@ -132,6 +112,5 @@ const styles = StyleSheet.create({
     page: { gap: 24 },
     group: { gap: 8 },
     groupTitle: { marginLeft: 4 },
-    themes: { flexDirection: 'row', gap: 10 },
     toggle: { paddingHorizontal: 16, paddingVertical: 12 }
 })

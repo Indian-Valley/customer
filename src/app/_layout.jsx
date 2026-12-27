@@ -1,5 +1,7 @@
+import Shower from '@/src/components/fun/Shower'
 import ErrorScreen from '@/src/components/screen/ErrorScreen'
 import LoadingScreen from '@/src/components/screen/LoadingScreen'
+import Dialogs from '@/src/components/ui/Dialog'
 import { AuthProvider, useAuth } from '@/src/contexts/AuthContexts'
 import { LayoutProvider, useWindowLayout } from '@/src/contexts/LayoutContext'
 import { SettingsProvider } from '@/src/contexts/SettingsContext'
@@ -33,6 +35,8 @@ export default function RootLayout() {
                     <LayoutProvider>
                         <ThemedStatusBar/>
                         <App/>
+                        <Shower/>
+                        <Dialogs/>
                     </LayoutProvider>
                 </ThemeProvider>
             </SettingsProvider>

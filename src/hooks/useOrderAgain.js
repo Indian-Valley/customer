@@ -1,9 +1,9 @@
 import { addAllToCart, replaceCart, selectCartItems } from '@/src/slices/cartSlice'
 import { repeatOrder } from '@/src/slices/orderDetailsSlice'
+import { CANCEL, showDialog } from '@/src/utils/dialog'
 import { findOrderedItems, loadMenu } from '@/src/utils/menu'
 import { kitchenNotes } from '@/src/utils/orders'
 import { useRouter } from 'expo-router'
-import { Alert } from 'react-native'
 import { useStore } from 'react-redux'
 
 const ids = items => items.map(item => item.id).sort().join()
@@ -21,7 +21,7 @@ export default function useOrderAgain() {
         const { items, missing } = findOrderedItems(await loadMenu(), order.items)
 
         if (items.length === 0) {
-            Alert.alert('Order again', 'Sorry, these dishes aren\'t on the menu any more.')
+            showDialog({ icon: 'silverware-fork-knife', title: 'These dishes have gone', text: 'Sorry, nothing in this order is on the menu any more.' })
             return
         }
 
@@ -31,10 +31,16 @@ export default function useOrderAgain() {
             router.navigate('/checkout') // as in useCheckout
 
             if (missing.length > 0) {
-                Alert.alert('Not everything is in your basket', `These aren't on the menu any more: ${missing.join(', ')}.`, [
-                    { text: 'Back to the menu', onPress: () => router.dismissTo('/order') },
-                    { text: 'OK', style: 'cancel' }
-                ])
+                showDialog({
+                    icon: 'basket-remove-outline',
+                    tone: 'gold',
+                    title: 'Not everything is in your basket',
+                    text: `These aren't on the menu any more: ${missing.join(', ')}.`,
+                    actions: [
+                        { title: 'OK' },
+                        { title: 'Back to the menu', variant: 'soft', onPress: () => router.dismissTo('/order') }
+                    ]
+                })
             }
         }
 
@@ -45,10 +51,15 @@ export default function useOrderAgain() {
             return
         }
 
-        Alert.alert('Your basket isn\'t empty', 'Do you want to add this order to it, or replace what\'s in there?', [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Add', onPress: () => checkOut(addAllToCart) },
-            { text: 'Replace', onPress: () => checkOut(replaceCart) }
-        ])
+        showDialog({
+            icon: 'basket-outline',
+            title: 'Your basket isn\'t empty',
+            text: 'Do you want to add this order to it, or replace what\'s in there?',
+            actions: [
+                { title: 'Add to basket', onPress: () => checkOut(addAllToCart) },
+                { title: 'Replace basket', variant: 'soft', onPress: () => checkOut(replaceCart) },
+                CANCEL
+            ]
+        })
     }
 }

@@ -2,19 +2,22 @@ import PunchLine from '@/src/components/home/PunchLine'
 import Button from '@/src/components/ui/Button'
 import Icon from '@/src/components/ui/Icon'
 import Text from '@/src/components/ui/Text'
+import { PUNS } from '@/src/constants/fun'
+import usePages from '@/src/hooks/usePages'
 import { fonts, gradients } from '@/src/theme'
+import { tick } from '@/src/utils/haptics'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useFocusEffect } from 'expo-router'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useReducedMotion, withTiming, ZoomIn } from 'react-native-reanimated'
 
 const SECONDS_PER_SLIDE = 5
 
 const SLIDES = [
     { photo: require('@/assets/images/banners/samosa_banner.jpg'), lead: name => `Hey ${name || 'there'}!`, punch: 'HUNGRY?' },
-    { photo: require('@/assets/images/banners/curry_banner.png'), lead: () => 'Keep calm and', punch: 'CURRY ON!' },
-    { photo: require('@/assets/images/banners/naan_banner.jpg'), lead: () => 'Naan-stop', punch: 'FLAVOUR!' },
+    { photo: require('@/assets/images/banners/curry_banner.jpg'), lead: () => 'Keep calm and', punch: 'CURRY ON!' },
+    { photo: require('@/assets/images/banners/naan_banner.png'), lead: () => 'Naan-stop', punch: 'FLAVOUR!' },
     { photo: require('@/assets/images/banners/traditional_food_banner.jpg'), lead: () => 'Hey now, don\'t', punch: 'DAAL-AY!' }
 ]
 
@@ -24,14 +27,17 @@ const SLIDES = [
  */
 export default function Hero({ name, width, height, split = false, onOrder }) {
 
-    const [index, setIndex] = useState(0)
+    const [puns, setPuns] = useState({}) // for slides whose words have been tapped
+    const nextPun = useRef(0)
     const scroller = useRef(null)
+    const { index, goTo, events } = usePages(scroller, width)
     const touching = useRef(false)
     const reducedMotion = useReducedMotion()
 
-    const goTo = (slide, animated = true) => {
-        setIndex(slide)
-        scroller.current?.scrollTo({ x: slide * width, animated })
+    const tellPun = slide => {
+        tick()
+        const pun = PUNS[nextPun.current++ % PUNS.length]
+        setPuns(told => ({ ...told, [slide]: pun }))
     }
 
     // Move on by itself, but only while it's being looked at and nobody is swiping it.
@@ -41,10 +47,7 @@ export default function Hero({ name, width, height, split = false, onOrder }) {
             if (!touching.current) goTo((index + 1) % SLIDES.length)
         }, SECONDS_PER_SLIDE * 1000)
         return () => clearTimeout(timer)
-    }, [index, width, reducedMotion]))
-
-    // Stay on the same slide when the screen turns or a window is resized.
-    useEffect(() => { goTo(index, false) }, [width])
+    }, [index, width, puns, reducedMotion]))
 
     const panelWidth = split? Math.round(width * 0.46) : width
     const size = Math.min(split? panelWidth * 0.15 : width * 0.16, 76)
@@ -59,8 +62,8 @@ export default function Hero({ name, width, height, split = false, onOrder }) {
                         onTouchStart={() => { touching.current = true }}
                         onTouchEnd={() => { touching.current = false }}
                         onTouchCancel={() => { touching.current = false }}
-                        onMomentumScrollEnd={e => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}>
-                {SLIDES.map(({ photo, lead, punch }) => (
+                        {...events}>
+                {SLIDES.map(({ photo, lead, punch }, i) => (
                     <View key={punch} style={[styles.slide, { width, height }]}>
                         <Image source={photo}
                                resizeMode="cover"
@@ -73,15 +76,21 @@ export default function Hero({ name, width, height, split = false, onOrder }) {
                             <LinearGradient colors={['rgba(0,0,0,0.62)', 'rgba(0,0,0,0.28)', 'rgba(0,0,0,0.78)']}
                                             style={StyleSheet.absoluteFill}/>
                         )}
-                        <View style={[styles.words, split? styles.wordsBeside : styles.wordsOver, { width: panelWidth }]}>
-                            <Text numberOfLines={1}
-                                  adjustsFontSizeToFit
-                                  maxFontSizeMultiplier={1}
-                                  style={[styles.lead, { fontSize: size * 0.8, lineHeight: size * 0.96 }]}>
-                                {lead(name)}
-                            </Text>
-                            <PunchLine text={punch} size={size} center={!split}/>
-                        </View>
+                        <Pressable accessible={false}
+                                   onPress={() => tellPun(i)}
+                                   style={[styles.words, split? styles.wordsBeside : styles.wordsOver, { width: panelWidth }]}>
+                            <Animated.View key={puns[i]?.[1]}
+                                           entering={puns[i] && ZoomIn.springify(420).dampingRatio(0.6)}
+                                           style={[styles.line, !split && styles.lineOver]}>
+                                <Text numberOfLines={1}
+                                      adjustsFontSizeToFit
+                                      maxFontSizeMultiplier={1}
+                                      style={[styles.lead, { fontSize: size * 0.8, lineHeight: size * 0.96 }]}>
+                                    {puns[i]?.[0] ?? lead(name)}
+                                </Text>
+                                <PunchLine text={puns[i]?.[1] ?? punch} size={size} center={!split}/>
+                            </Animated.View>
+                        </Pressable>
                     </View>
                 ))}
             </ScrollView>
@@ -130,9 +139,11 @@ const styles = StyleSheet.create({
     photo: { position: 'absolute', top: 0, right: 0 },
     panel: { position: 'absolute', top: 0, bottom: 0, left: 0 },
 
-    words: { position: 'absolute', left: 0, top: 0, gap: 2 },
-    wordsOver: { bottom: 104, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
+    words: { position: 'absolute', left: 0, top: 0 },
+    wordsOver: { bottom: 104, paddingHorizontal: 20, justifyContent: 'center' },
     wordsBeside: { bottom: 112, paddingLeft: 36, paddingRight: 28, justifyContent: 'center' },
+    line: { gap: 2 },
+    lineOver: { alignItems: 'center' },
     lead: { fontFamily: fonts.poster, color: '#fff', letterSpacing: 1.5 },
 
     controls: { position: 'absolute', left: 0, bottom: 0 },

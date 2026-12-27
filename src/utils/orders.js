@@ -6,6 +6,9 @@ const DAY = 24 * HOUR
 
 export const money = amount => `£${Number(amount ?? 0).toFixed(2)}`
 
+/** Rounds away the tiny errors that come from adding up prices: 0.1 + 0.2 = 0.30000000000000004 */
+export const pence = amount => Math.round(amount * 100) / 100
+
 /**
  * Orders still being cooked or on their way. One the restaurant forgot to mark as finished stops
  * counting after a day.

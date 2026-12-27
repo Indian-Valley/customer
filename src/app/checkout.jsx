@@ -23,7 +23,9 @@ import useWallet from '@/src/hooks/useWallet'
 import { emptyCart, numCartItems, selectCartItems, selectCartLines, selectCartTotal } from '@/src/slices/cartSlice'
 import * as OrderDetails from '@/src/slices/orderDetailsSlice'
 import { get } from '@/src/storage'
-import { money } from '@/src/utils/orders'
+import { showDialog } from '@/src/utils/dialog'
+import { collectionOffer } from '@/src/utils/offers'
+import { money, pence } from '@/src/utils/orders'
 import { OPENING_TIME, orderTimes } from '@/src/utils/orderTimes'
 import { paymentSheetAppearance, walletOptions } from '@/src/utils/paymentSheet'
 import { isValidPhone, normalisePhone } from '@/src/utils/phone'
@@ -31,14 +33,11 @@ import { isValidPhone, normalisePhone } from '@/src/utils/phone'
 import { useStripe } from '@stripe/stripe-react-native'
 import { Stack, useRouter } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
-import { AccessibilityInfo, Alert, BackHandler, Keyboard, Linking, ScrollView, StyleSheet, View } from 'react-native'
+import { AccessibilityInfo, BackHandler, Keyboard, Linking, ScrollView, StyleSheet, View } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
 import { useDispatch, useSelector } from 'react-redux'
 
 const SUMMARY_WIDTH = 350
-const CASH_COLLECTION_DISCOUNT = 0.1
-
-const pence = amount => Math.round(amount * 100) / 100
 
 // Its message is shown to the customer. Any other error is most likely their connection.
 class OrderProblem extends Error {}
@@ -217,7 +216,8 @@ function Checkout({ busy, setBusy, refreshPoints, onPlace }) {
 
     // ── Totals ──
 
-    const discount = type === 'Collection' && payment === 'CASH'? pence(subtotal * CASH_COLLECTION_DISCOUNT) : 0
+    const offer = collectionOffer(cartItems)
+    const discount = type === 'Collection' && payment === 'CASH'? offer.discount : 0
     const deliveryFee = isDelivery && subtotal < fees.freeDeliveryFrom? fees.delivery : 0
 
     const balance = user.points_balance ?? 0
@@ -231,7 +231,7 @@ function Checkout({ busy, setBusy, refreshPoints, onPlace }) {
         ['Subtotal', subtotal],
         isDelivery && ['Delivery', deliveryFee || 'Free'],
         ['Service fee', fees.service],
-        discount > 0 && ['10% off for cash on collection', discount, true],
+        discount > 0 && [offer.hasSetMeal? '10% off, except set meals' : '10% off for cash on collection', discount, true],
         points > 0 && ['Rewards points', points / 100, true]
     ].filter(Boolean)
 
@@ -355,13 +355,24 @@ function Checkout({ busy, setBusy, refreshPoints, onPlace }) {
             })
         } catch (err) {
             console.log('Failed to get the order ready', err)
-            Alert.alert('Your order wasn\'t placed', err instanceof OrderProblem? err.message : 'Please check your connection and try again.')
+            showDialog({
+                icon: 'alert-circle-outline',
+                tone: 'danger',
+                title: 'Your order wasn\'t placed',
+                text: err instanceof OrderProblem? err.message : 'Please check your connection and try again.'
+            })
         } finally {
             setBusy(false)
         }
     }
 
     // ── Page ──
+
+    const aboutCash = isDelivery? 'Pay the driver' :
+                      offer.missing === 0? '10% off when you collect' :
+                      type === ''? 'Pay when you get it' :
+                      offer.hasSetMeal? 'Set meals aren\'t part of the 10% off' :
+                      `Spend ${money(offer.missing)} more for 10% off`
 
     const notice = ordersPaused? (
         <Notice icon="pause-circle-outline" tone="danger" title="We're not taking orders at the moment">Please try again a little later.</Notice>
@@ -387,7 +398,7 @@ function Checkout({ busy, setBusy, refreshPoints, onPlace }) {
             <View style={styles.tiles} accessibilityRole="radiogroup">
                 <ChoiceTile icon="cash"
                             title="Cash"
-                            subtitle={isDelivery? 'Pay the driver' : '10% off when you collect'}
+                            subtitle={aboutCash}
                             selected={payment === 'CASH'}
                             onPress={() => dispatch(OrderDetails.setPaymentMethod('CASH'))}/>
                 <ChoiceTile icon="credit-card-outline"

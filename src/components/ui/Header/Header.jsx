@@ -1,7 +1,9 @@
+import SecretTaps from '@/src/components/fun/SecretTaps'
 import { IconButton } from '@/src/components/ui/Button'
 import Text from '@/src/components/ui/Text'
 import { useLayout } from '@/src/contexts/LayoutContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { rainFood } from '@/src/utils/surprises'
 import { useRouter } from 'expo-router'
 import { Image, StyleSheet, View } from 'react-native'
 
@@ -31,10 +33,12 @@ export default function Header({ title, logo = false, hasBack = false, backPress
     const back = hasBack && <IconButton name="chevron-left" label="Back" onPress={backPress ?? goBack}/>
 
     const heading = logo? (
-        <Image source={dark? LOGO_DARK : LOGO}
-               resizeMode="contain"
-               accessibilityLabel="Indian Valley"
-               style={compact? styles.logo : styles.logoWide}/>
+        <SecretTaps onFound={rainFood}>
+            <Image source={dark? LOGO_DARK : LOGO}
+                   resizeMode="contain"
+                   accessibilityLabel="Indian Valley"
+                   style={compact? styles.logo : styles.logoWide}/>
+        </SecretTaps>
     ) : (
         <Text variant={compact? 'heading' : 'title'}
               numberOfLines={1}

@@ -4,11 +4,12 @@ import Card from '@/src/components/ui/Card'
 import Field from '@/src/components/ui/Field'
 import Screen from '@/src/components/ui/Screen'
 import { useAuth } from '@/src/contexts/AuthContexts'
+import { showDialog } from '@/src/utils/dialog'
 import { isValidPhone, normalisePhone } from '@/src/utils/phone'
 
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
-import { Alert, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Toast from 'react-native-toast-message'
 
 const tidyName = name => name.trim().replace(/\s+/g, ' ')
@@ -54,7 +55,7 @@ export default function EditDetailsScreen() {
             router.back()
         } catch (err) {
             console.log('Failed to save details', err)
-            Alert.alert('Personal details', 'We couldn\'t save your changes. Please try again.')
+            showDialog({ icon: 'alert-circle-outline', tone: 'danger', title: 'We couldn\'t save your changes', text: 'Please try again.' })
         } finally {
             setSaving(false)
         }
@@ -66,10 +67,15 @@ export default function EditDetailsScreen() {
             router.back()
             return
         }
-        Alert.alert('Save your changes?', undefined, [
-            { text: 'Discard', style: 'destructive', onPress: () => router.back() },
-            { text: 'Save', onPress: save }
-        ])
+        showDialog({
+            icon: 'account-edit-outline',
+            title: 'Save your changes?',
+            actions: [
+                { title: 'Save', onPress: save },
+                { title: 'Discard', variant: 'danger', onPress: () => router.back() },
+                { title: 'Keep editing', variant: 'plain' }
+            ]
+        })
     }
 
     return (

@@ -20,15 +20,15 @@ export function BasketLines() {
     const lines = useSelector(selectCartLines)
     return (
         <Divided>
-            {lines.map(line => (
-                <View key={line.id} style={styles.line}>
+            {lines.map(({ quantity, ...item }) => (
+                <View key={item.id} style={styles.line}>
                     <View style={styles.fill}>
-                        <Text variant="label">{displayName(line.name)}</Text>
+                        <Text variant="label">{displayName(item.name)}</Text>
                         <Text variant="small" style={styles.amount}>
-                            {money(line.price * line.quantity)}{line.quantity > 1 && ` · ${money(line.price)} each`}
+                            {money(item.price * quantity)}{quantity > 1 && ` · ${money(item.price)} each`}
                         </Text>
                     </View>
-                    <BasketStepper size={32} item={{ id: line.id, name: line.name, price: line.price }}/>
+                    <BasketStepper size={32} item={item}/>
                 </View>
             ))}
         </Divided>

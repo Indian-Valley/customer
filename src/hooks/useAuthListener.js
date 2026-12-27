@@ -4,7 +4,7 @@ import ApiManager from '@/src/apiManager/apiManager'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { supabase } from '@/src/lib/supabase'
 import { get, WELCOME_SEEN_KEY } from '@/src/storage'
-import { Alert } from 'react-native'
+import { showDialog } from '@/src/utils/dialog'
 
 const AUTH_SCREENS = ['/login', '/signup']
 
@@ -26,10 +26,16 @@ export default function useAuthListener() {
             setUserData({ ...res.data, ...authUser, customer_id: res.data.id })
         } catch (err) {
             console.log('Failed to load the customer', err)
-            Alert.alert('We couldn\'t load your account', 'Please check your connection and try again.', [
-                { text: 'Not now', style: 'cancel' },
-                { text: 'Try again', onPress: () => loadCustomer(authUser) }
-            ])
+            showDialog({
+                icon: 'wifi-off',
+                tone: 'danger',
+                title: 'We couldn\'t load your account',
+                text: 'Please check your connection and try again.',
+                actions: [
+                    { title: 'Try again', onPress: () => loadCustomer(authUser) },
+                    { title: 'Not now', variant: 'plain' }
+                ]
+            })
         } finally {
             setUserDataLoading(false)
         }

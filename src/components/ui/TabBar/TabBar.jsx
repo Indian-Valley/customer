@@ -1,6 +1,8 @@
+import SecretTaps from '@/src/components/fun/SecretTaps'
 import TabBarButton from '@/src/components/ui/TabBar/TabBarButton'
 import { spaceBelow, useWindowLayout } from '@/src/contexts/LayoutContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
+import { rainFood } from '@/src/utils/surprises'
 import { Image, StyleSheet, View } from 'react-native'
 
 const LOGO = require('@/assets/images/logos/logo-green512.png')
@@ -65,7 +67,11 @@ export default function TabBar({ state, descriptors, emitter, navigateToTab }) {
                 backgroundColor: colors.hairline,
                 top: insets.top // clear of the date, which runs across the top of an iPad
             }]}/>
-            {!strip && <Image source={LOGO} style={styles.logo} accessibilityLabel="Indian Valley"/>}
+            {!strip && (
+                <SecretTaps onFound={rainFood} style={styles.logo}>
+                    <Image source={LOGO} style={styles.logoImage} accessibilityLabel="Indian Valley"/>
+                </SecretTaps>
+            )}
             {buttons}
         </View>
     )
@@ -80,5 +86,6 @@ const styles = StyleSheet.create({
     line: { position: 'absolute', bottom: 0, width: 1 },
     lineOnRight: { right: 0 },
     lineOnLeft: { left: 0 },
-    logo: { width: 52, height: 52, alignSelf: 'center', marginBottom: 20 }
+    logo: { alignSelf: 'center', marginBottom: 20 },
+    logoImage: { width: 52, height: 52 }
 })

@@ -14,17 +14,13 @@ import { useAuth } from '@/src/contexts/AuthContexts'
 import { useLayout, useWindowLayout, WIDE_PAGE } from '@/src/contexts/LayoutContext'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import useOrders from '@/src/hooks/useOrders'
+import { greeting } from '@/src/utils/surprises'
 
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 
 const PREVIOUS_SHOWN = 3
-
-const greeting = () => {
-    const hour = new Date().getHours()
-    return hour < 12? 'Good morning' : hour < 17? 'Good afternoon' : 'Good evening'
-}
 
 export default function HomeScreen() {
 
@@ -116,7 +112,7 @@ export default function HomeScreen() {
 
     return (
         <View style={[styles.fill, backgroundStyle]}>
-            <Header logo={!logoInSideBar} title={firstName? `${greeting()}, ${firstName}` : greeting()} right={bell}/>
+            <Header logo={!logoInSideBar} title={greeting(firstName)} right={bell}/>
 
             <ScrollView showsVerticalScrollIndicator={false}
                         refreshControl={customerId? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]}/> : undefined}

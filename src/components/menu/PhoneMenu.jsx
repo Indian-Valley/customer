@@ -1,6 +1,7 @@
 import AllergyNotice from '@/src/components/menu/AllergyNotice'
 import Banner from '@/src/components/menu/Banner'
 import DishRow from '@/src/components/menu/DishRow'
+import SurpriseMe from '@/src/components/menu/SurpriseMe'
 import { Chip } from '@/src/components/ui/Choice'
 import { Hairline } from '@/src/components/ui/Card'
 import Icon, { IconTile } from '@/src/components/ui/Icon'
@@ -36,7 +37,9 @@ export default function PhoneMenu({ menu, categoryId, setCategoryId, bottomSpace
                     keyboardShouldPersistTaps="handled"
                     keyboardDismissMode="on-drag"
                     contentContainerStyle={{ gap: 10, padding: gutter, paddingBottom: bottomSpace }}>
-            <Banner title="Our menu" text={`${menu.reduce((total, { dishes }) => total + dishes.length, 0)} dishes to choose from`}/>
+            <Banner title="Our menu" text={`${menu.reduce((total, { dishes }) => total + dishes.length, 0)} dishes to try`}>
+                <SurpriseMe menu={menu}/>
+            </Banner>
             <AllergyNotice/>
 
             {menu.map(category => (

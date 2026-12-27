@@ -1,12 +1,15 @@
 import { info } from '@/src/constants'
-import { Alert, Linking } from 'react-native'
+import { showDialog } from '@/src/utils/dialog'
+import { Linking } from 'react-native'
 
-const open = (url, title, message) => Linking.openURL(url).catch(() => Alert.alert(title, message))
+const open = (url, problem) => Linking.openURL(url).catch(() => showDialog(problem))
 
 // iPads and tablets often can't make calls, so show the number instead.
-export const callRestaurant = () => open(`tel:${info.phone.replace(/\s/g, '')}`, 'Call us', `Our number is ${info.phone}.`)
+export const callRestaurant = () =>
+    open(`tel:${info.phone.replace(/\s/g, '')}`, { icon: 'phone-outline', title: 'Call us', text: `Our number is ${info.phone}.` })
 
 export const emailRestaurant = subject =>
-    open(`mailto:${info.email}?subject=${encodeURIComponent(subject)}`, 'Email us', `Our address is ${info.email}.`)
+    open(`mailto:${info.email}?subject=${encodeURIComponent(subject)}`, { icon: 'email-outline', title: 'Email us', text: `Our address is ${info.email}.` })
 
-export const openLink = url => open(url, 'Something went wrong', 'We couldn\'t open that page.')
+export const openLink = url =>
+    open(url, { icon: 'alert-circle-outline', tone: 'danger', title: 'Something went wrong', text: 'We couldn\'t open that page.' })

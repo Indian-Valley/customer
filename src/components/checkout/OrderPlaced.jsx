@@ -9,16 +9,25 @@ import { info } from '@/src/constants'
 import { useLayout } from '@/src/contexts/LayoutContext'
 import { gradients } from '@/src/theme'
 import { addressText, addressTitle } from '@/src/utils/address'
+import { cheer } from '@/src/utils/haptics'
 import { callRestaurant } from '@/src/utils/links'
 import { money } from '@/src/utils/orders'
+import { startShower } from '@/src/utils/shower'
 
 import { LinearGradient } from 'expo-linear-gradient'
+import { useEffect } from 'react'
 import { StyleSheet, View } from 'react-native'
+import Animated, { ZoomIn } from 'react-native-reanimated'
 
 /** `order` is what was sent to the restaurant, and `times` what orderTimes() gave when it was placed. */
 export default function OrderPlaced({ order, address, times, onLeave }) {
 
     const { wide } = useLayout()
+
+    useEffect(() => {
+        cheer()
+        startShower('confetti')
+    }, [])
 
     const isDelivery = order.is_delivery
     const total = money(order.total_price)
@@ -26,7 +35,7 @@ export default function OrderPlaced({ order, address, times, onLeave }) {
 
     const thanks = (
         <LinearGradient colors={gradients.brand} end={{ x: 1, y: 1 }} style={[styles.thanks, wide && styles.fill]}>
-            <Badge icon="pot-steam" tone="onFill" size={104}/>
+            <Animated.View entering={ZoomIn.springify(600).dampingRatio(0.5).delay(150)}><Badge icon="pot-steam" tone="onFill" size={104}/></Animated.View>
             <View style={styles.words}>
                 <Text variant="display" center style={styles.white} accessibilityRole="header">Thank you!</Text>
                 <Text center style={styles.white}>

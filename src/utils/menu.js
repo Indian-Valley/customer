@@ -25,6 +25,10 @@ const CATEGORY_ICONS = [
     [/./, 'silverware-fork-knife']
 ]
 
+// Categories by their id.
+const MAINS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+const SET_MEALS = 18
+
 const SMALL_WORDS = ['and', 'for', 'in', 'of', 'or', 'the', 'with']
 
 const tidy = name => name.trim().replace(/\s+/g, ' ')
@@ -46,7 +50,8 @@ export function toBasketItem(dish, option) {
     return {
         id: option? `${dish.id}.${option.id}` : dish.id,
         name: dish.orderName ?? fullName(dish, option),
-        price: Number(dish.price) + Number(option?.price_modifier ?? 0)
+        price: Number(dish.price) + Number(option?.price_modifier ?? 0),
+        setMeal: dish.category === SET_MEALS // they're left out of the offers
     }
 }
 
@@ -78,6 +83,16 @@ export async function loadMenu() {
         }))
         .sort((a, b) => a.id - b.id)
 }
+
+/** Every main course, once for each kind it comes in: { item, icon, description, category }. */
+export const everyMain = menu => menu
+    .filter(({ id }) => MAINS.includes(id))
+    .flatMap(({ dishes, icon, title }) => dishes.flatMap(dish => (dish.options ?? [undefined]).map(option => ({
+        item: toBasketItem(dish, option),
+        icon,
+        description: dish.description,
+        category: title
+    }))))
 
 /**
  * The part of the menu that matches a search, including the names of options ("lamb korma"). Any

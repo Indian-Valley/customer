@@ -9,9 +9,10 @@ import Text from '@/src/components/ui/Text'
 import { useAuth } from '@/src/contexts/AuthContexts'
 import { useTheme } from '@/src/contexts/ThemeContext'
 import { addressText, addressTitle } from '@/src/utils/address'
+import { CANCEL, showDialog } from '@/src/utils/dialog'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 
 export default function DeliveryAddressScreen() {
 
@@ -46,14 +47,17 @@ export default function DeliveryAddressScreen() {
             if (isDefault) updateUserData({ default_address: null })
         } catch (err) {
             console.log('Failed to delete address', err)
-            Alert.alert('Delete address', 'We couldn\'t delete that address. Please try again.')
+            showDialog({ icon: 'alert-circle-outline', tone: 'danger', title: 'We couldn\'t delete that address', text: 'Please try again.' })
         }
     }
 
-    const confirmRemove = address => Alert.alert('Delete this address?', addressTitle(address), [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => remove(address) }
-    ])
+    const confirmRemove = address => showDialog({
+        icon: 'map-marker-remove-outline',
+        tone: 'danger',
+        title: 'Delete this address?',
+        text: addressTitle(address),
+        actions: [{ title: 'Delete', variant: 'danger', onPress: () => remove(address) }, CANCEL]
+    })
 
     const add = () => setSheet({ open: true })
 

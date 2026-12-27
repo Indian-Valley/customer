@@ -6,6 +6,7 @@ import Text from '@/src/components/ui/Text'
 import { useLayout, WIDE_PAGE } from '@/src/contexts/LayoutContext'
 import { get } from '@/src/storage'
 import { gradients } from '@/src/theme'
+import { COLLECTION_OFFER } from '@/src/utils/offers'
 
 import { LinearGradient } from 'expo-linear-gradient'
 import { useEffect, useState } from 'react'
@@ -31,21 +32,21 @@ export default function OffersScreen() {
             icon: 'moped',
             colours: gradients.lagoon,
             title: 'Free delivery',
-            text: `On orders of £${freeDeliveryFrom} or more.`,
+            text: `On orders of £${freeDeliveryFrom} or\u00a0more.`,
             note: 'Taken off for you at checkout'
         },
         {
             icon: 'cash',
             colours: gradients.sky,
             title: '10% off collection',
-            text: 'When you order in the app and pay cash on collection.',
-            note: 'Taken off for you at checkout'
+            text: `When you collect and pay cash, on orders of £${COLLECTION_OFFER.from}\u00a0or\u00a0more.`,
+            note: 'Taken off for you at checkout. Set meals aren\'t included.'
         },
         {
             icon: 'silverware-variant',
             colours: gradients.berry,
             title: 'Banquet nights',
-            text: 'Wednesdays and Sundays: popadom and chutney, starter, main, side dish, and rice or naan, from £18.95.',
+            text: 'Wednesdays and Sundays: popadom and chutney, starter, main, side dish, and rice or naan, from\u00a0£18.95.',
             note: 'Dine in only. King prawn, mixed grill, lamb chops and salmon cost £3 extra.'
         }
     ]

@@ -6,9 +6,9 @@ const { AndroidConfig, withAndroidManifest, withMainActivity } = require('expo/c
 // has a layout for that. Locked to portrait, a tablet held sideways shows a narrow strip of app
 // between two black bars. (app.json's `orientation` can't tell them apart.)
 //
-// The back, home and recents buttons: they take on the phone's theme when the app opens, and React
-// Native never updates them. They'd stay light when the app goes dark, or when dark is chosen in
-// the app's settings and the phone itself is light.
+// The back, home and recents buttons: React Native leaves them as they are. On some phones that's
+// white, which can't be seen on a light page, and they'd stay the same when the app goes dark. So
+// they're set as the app opens, and again whenever the theme changes.
 const METHODS = `
   override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
     super.onConfigurationChanged(newConfig)
@@ -55,7 +55,7 @@ module.exports = function withAdaptiveActivity(config) {
     return withMainActivity(config, config => {
         let { contents } = config.modResults
         contents = addAfter(contents, /^class MainActivity .*\{$/m, METHODS)
-        contents = addAfter(contents, /^ *super\.onCreate\(.*\)$/m, '    updateOrientation() // before anything is drawn')
+        contents = addAfter(contents, /^ *super\.onCreate\(.*\)$/m, '    updateOrientation() // before anything is drawn\n    updateNavigationBar()')
         config.modResults.contents = contents
         return config
     })
